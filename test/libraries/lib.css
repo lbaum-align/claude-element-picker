@@ -1,0 +1,12 @@
+/* A design-system stylesheet: only the custom properties are read. */
+:root {
+  --brand-500: #7b61ff;
+  --surface: var(--white);
+  --white: #fff;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --text-size-lg: 18px;
+  --space-4: 16px;
+  --radius-md: 8px;
+  --z-modal: 100;
+}
+.button { background: var(--brand-500); }

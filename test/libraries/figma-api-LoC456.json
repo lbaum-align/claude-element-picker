@@ -1,0 +1,100 @@
+{
+ "": {
+  "name": "Draft Kit",
+  "document": {
+   "id": "0:0",
+   "type": "DOCUMENT",
+   "children": [
+    {
+     "id": "0:1",
+     "type": "CANVAS",
+     "children": []
+    }
+   ]
+  },
+  "styles": {
+   "1:1": {
+    "key": "k1",
+    "name": "Brand/Teal",
+    "styleType": "FILL",
+    "remote": false
+   },
+   "1:2": {
+    "key": "k2",
+    "name": "Heading/H1",
+    "styleType": "TEXT",
+    "remote": false
+   },
+   "9:9": {
+    "key": "k9",
+    "name": "Remote/Red",
+    "styleType": "FILL",
+    "remote": true
+   }
+  },
+  "components": {
+   "2:1": {
+    "key": "c1",
+    "name": "Button",
+    "remote": false
+   },
+   "2:2": {
+    "key": "c2",
+    "name": "Size=Large",
+    "componentSetId": "3:1",
+    "remote": false
+   }
+  },
+  "componentSets": {
+   "3:1": {
+    "key": "s1",
+    "name": "Chip",
+    "remote": false
+   }
+  }
+ },
+ "/styles": {
+  "meta": {
+   "styles": []
+  }
+ },
+ "/components": {
+  "meta": {
+   "components": []
+  }
+ },
+ "/component_sets": {
+  "meta": {
+   "component_sets": []
+  }
+ },
+ "/nodes": {
+  "nodes": {
+   "1:1": {
+    "document": {
+     "fills": [
+      {
+       "type": "SOLID",
+       "color": {
+        "r": 0,
+        "g": 0.5,
+        "b": 0.5,
+        "a": 1
+       }
+      }
+     ]
+    }
+   },
+   "1:2": {
+    "document": {
+     "style": {
+      "fontFamily": "Inter",
+      "fontSize": 32,
+      "fontWeight": 700,
+      "lineHeightPx": 40
+     }
+    }
+   }
+  }
+ }
+}

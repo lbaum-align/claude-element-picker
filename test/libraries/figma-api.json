@@ -1,0 +1,394 @@
+{
+  "": {
+    "name": "Acme DS",
+    "document": {
+      "id": "0:0",
+      "children": []
+    }
+  },
+  "/styles": {
+    "meta": {
+      "styles": [
+        {
+          "key": "s1",
+          "node_id": "1:2",
+          "style_type": "FILL",
+          "name": "Brand/Primary"
+        },
+        {
+          "key": "s2",
+          "node_id": "1:3",
+          "style_type": "TEXT",
+          "name": "Heading/Large"
+        },
+        {
+          "key": "s3",
+          "node_id": "1:4",
+          "style_type": "EFFECT",
+          "name": "Shadow/Card"
+        }
+      ]
+    }
+  },
+  "/nodes": {
+    "nodes": {
+      "1:2": {
+        "document": {
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": {
+                "r": 0.0627,
+                "g": 0.4627,
+                "b": 0.4314,
+                "a": 1
+              }
+            }
+          ]
+        }
+      },
+      "1:3": {
+        "document": {
+          "style": {
+            "fontFamily": "Inter",
+            "fontWeight": 700,
+            "fontSize": 24,
+            "lineHeightPx": 32,
+            "lineHeightUnit": "PIXELS",
+            "letterSpacing": -0.5
+          }
+        }
+      },
+      "5:0": {
+        "document": {
+          "id": "5:0",
+          "type": "COMPONENT_SET",
+          "name": "Button",
+          "fills": [],
+          "strokes": [
+            {
+              "type": "SOLID",
+              "color": {
+                "r": 0.59,
+                "g": 0.28,
+                "b": 1,
+                "a": 1
+              }
+            }
+          ],
+          "strokeDashes": [
+            10,
+            5
+          ],
+          "children": []
+        }
+      },
+      "5:1": {
+        "document": {
+          "id": "5:1",
+          "type": "COMPONENT",
+          "name": "Size=Large",
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": {
+                "r": 0.051,
+                "g": 0.6,
+                "b": 1,
+                "a": 1
+              }
+            }
+          ],
+          "strokes": [
+            {
+              "type": "SOLID",
+              "color": {
+                "r": 0,
+                "g": 0.4,
+                "b": 0.8,
+                "a": 1
+              }
+            }
+          ],
+          "strokeWeight": 1,
+          "cornerRadius": 8,
+          "layoutMode": "HORIZONTAL",
+          "itemSpacing": 6,
+          "paddingTop": 8,
+          "paddingBottom": 8,
+          "paddingLeft": 16,
+          "paddingRight": 16,
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER",
+          "effects": [
+            {
+              "type": "DROP_SHADOW",
+              "visible": true,
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 0,
+                "a": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 2
+              },
+              "radius": 4,
+              "spread": 0
+            }
+          ],
+          "children": [
+            {
+              "id": "5:1i",
+              "type": "INSTANCE",
+              "name": "Icon",
+              "children": [],
+              "absoluteBoundingBox": {
+                "x": 0,
+                "y": 0,
+                "width": 16,
+                "height": 16
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 1
+                  }
+                }
+              ],
+              "cornerRadius": 3
+            },
+            {
+              "id": "5:9",
+              "type": "TEXT",
+              "name": "Label",
+              "characters": "Button",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 1
+                  }
+                }
+              ],
+              "style": {
+                "fontFamily": "Inter",
+                "fontWeight": 600,
+                "fontSize": 14,
+                "lineHeightPx": 20,
+                "lineHeightUnit": "PIXELS"
+              }
+            }
+          ],
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG"
+        }
+      },
+      "5:2": {
+        "document": {
+          "id": "5:2",
+          "type": "COMPONENT",
+          "name": "Size=Small",
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": {
+                "r": 0.051,
+                "g": 0.6,
+                "b": 1,
+                "a": 1
+              }
+            }
+          ],
+          "strokes": [
+            {
+              "type": "SOLID",
+              "color": {
+                "r": 0,
+                "g": 0.4,
+                "b": 0.8,
+                "a": 1
+              }
+            }
+          ],
+          "strokeWeight": 1,
+          "cornerRadius": 8,
+          "layoutMode": "HORIZONTAL",
+          "itemSpacing": 6,
+          "paddingTop": 4,
+          "paddingBottom": 4,
+          "paddingLeft": 10,
+          "paddingRight": 10,
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER",
+          "effects": [
+            {
+              "type": "DROP_SHADOW",
+              "visible": true,
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 0,
+                "a": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 2
+              },
+              "radius": 4,
+              "spread": 0
+            }
+          ],
+          "children": [
+            {
+              "id": "5:2i",
+              "type": "INSTANCE",
+              "name": "Icon",
+              "children": [],
+              "absoluteBoundingBox": {
+                "x": 0,
+                "y": 0,
+                "width": 16,
+                "height": 16
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 1
+                  }
+                }
+              ],
+              "cornerRadius": 3
+            },
+            {
+              "id": "5:9",
+              "type": "TEXT",
+              "name": "Label",
+              "characters": "Button",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 1
+                  }
+                }
+              ],
+              "style": {
+                "fontFamily": "Inter",
+                "fontWeight": 600,
+                "fontSize": 12,
+                "lineHeightPx": 16,
+                "lineHeightUnit": "PIXELS"
+              }
+            }
+          ],
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG"
+        }
+      },
+      "6:0": {
+        "document": {
+          "id": "6:0",
+          "type": "COMPONENT",
+          "name": "Feature",
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            }
+          ],
+          "cornerRadius": 12,
+          "layoutMode": "VERTICAL",
+          "itemSpacing": 8,
+          "paddingTop": 16,
+          "paddingBottom": 16,
+          "paddingLeft": 16,
+          "paddingRight": 16,
+          "children": []
+        }
+      }
+    }
+  },
+  "/component_sets": {
+    "meta": {
+      "component_sets": [
+        {
+          "key": "c1",
+          "name": "Button",
+          "description": "Primary and secondary actions",
+          "node_id": "5:0",
+          "thumbnail_url": "{{BASE}}figma-img/button.png"
+        }
+      ]
+    }
+  },
+  "/components": {
+    "meta": {
+      "components": [
+        {
+          "key": "c2",
+          "name": "Size=Large",
+          "containing_frame": {
+            "containingComponentSet": {
+              "name": "Button",
+              "nodeId": "5:0"
+            }
+          },
+          "node_id": "5:1"
+        },
+        {
+          "key": "c4",
+          "name": "Size=Small",
+          "node_id": "5:2",
+          "containing_frame": {
+            "containingComponentSet": {
+              "name": "Button",
+              "nodeId": "5:0"
+            }
+          }
+        },
+        {
+          "key": "c3",
+          "name": "Feature",
+          "description": "Marketing feature card",
+          "node_id": "6:0",
+          "thumbnail_url": "{{BASE}}figma-img/feature.png"
+        },
+        {
+          "key": "c5",
+          "name": "Card",
+          "description": "Content card",
+          "node_id": "7:0",
+          "thumbnail_url": "{{BASE}}figma-img/card.png"
+        }
+      ]
+    }
+  },
+  "/images": {
+    "images": {
+      "5:1": "{{BASE}}figma-img/5-1.png",
+      "5:2": "{{BASE}}figma-img/5-2.png",
+      "5:0": "{{BASE}}figma-img/button.png"
+    }
+  }
+}

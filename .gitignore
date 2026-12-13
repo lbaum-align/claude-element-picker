@@ -1,1 +1,5 @@
 .DS_Store
+node_modules/
+.claude/settings.local.json
+# Edit-mode design libraries attached while using the demo
+demo/.element-picker/

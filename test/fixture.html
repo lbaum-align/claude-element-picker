@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fixture</title>
+<style>
+  body { font: 14px system-ui; margin: 40px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; width: 420px; padding: 4px 12px; }
+  .chip { padding: 6px 10px; }
+  .menu { position: absolute; top: 120px; left: 40px; display: none; border: 1px solid #ccc; padding: 8px; background: #fff; }
+  .menu.open { display: block; }
+  .features { display: flex; gap: 10px; }
+  .feature { padding: 4px; border: 1px solid #ccc; }
+  .g { padding: 1px; }
+  :root { --brand: #7b61ff; --space-md: 12px; }
+</style></head>
+<body>
+  <div class="toolbar"><button class="chip" id="count">Clicked 0</button><button class="chip" id="menuBtn">Menu</button><input id="field"></div>
+  <div class="menu" id="menu"><button class="item" id="item">Newest</button></div>
+  <div class="features">
+    <div class="feature" data-component="Feature">A</div>
+    <div class="feature" data-component="Feature">B</div>
+    <div class="feature" data-component="Feature">C</div>
+  </div>
+  <div id="gen"></div>
+  <ul class="cards">
+    <li class="card" data-component="Card"><h4>One</h4><p class="sub">a</p><span class="tag">new</span></li>
+    <li class="card" data-component="Card"><h4>Two</h4><p class="sub">b</p><span class="tag">new</span></li>
+    <li class="card" data-component="Card"><h4>Three</h4><p class="sub">c</p><span class="tag">new</span></li>
+  </ul>
+  <div style="height: 2000px"></div>
+  <p id="inl" style="padding: 2px">Inline styled</p>
+  <script>
+    let n = 0; window.appEvents = [];
+    gen.innerHTML = '<span class="g">one</span> <span class="g">two</span>';
+    count.onclick = () => { count.textContent = `Clicked ${++n}`; };
+    menuBtn.onclick = (e) => { e.stopPropagation(); menu.classList.add('open'); };
+    document.addEventListener('mousedown', (e) => { if (!menu.contains(e.target) && e.target !== menuBtn) menu.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => { appEvents.push('keydown:' + e.key); if (e.key === 'Escape') menu.classList.remove('open'); });
+    document.addEventListener('keyup', (e) => appEvents.push('keyup:' + e.key));
+    field.addEventListener('blur', () => appEvents.push('field-blur'));
+  </script>
+  <script src="/element-picker.iife.js"></script>
+</body></html>

@@ -1,0 +1,102 @@
+{
+ "": {
+  "name": "No Styles",
+  "document": {
+   "id": "0:0",
+   "type": "DOCUMENT",
+   "children": [
+    {
+     "id": "0:1",
+     "type": "CANVAS",
+     "fills": [
+      {
+       "type": "SOLID",
+       "color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+       }
+      }
+     ],
+     "children": [
+      {
+       "id": "1",
+       "type": "FRAME",
+       "fills": [
+        {
+         "type": "SOLID",
+         "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+         }
+        }
+       ],
+       "children": [
+        {
+         "id": "2",
+         "type": "TEXT",
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 1
+           }
+          }
+         ],
+         "style": {
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeightPx": 24
+         }
+        },
+        {
+         "id": "3",
+         "type": "TEXT",
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 1
+           }
+          }
+         ],
+         "style": {
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeightPx": 24
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "/styles": {
+  "meta": {
+   "styles": []
+  }
+ },
+ "/components": {
+  "meta": {
+   "components": []
+  }
+ },
+ "/component_sets": {
+  "meta": {
+   "component_sets": []
+  }
+ }
+}

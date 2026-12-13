@@ -5,8 +5,9 @@ description: Add a dev-only "Pick" tool to any web app — React, Next.js, Remix
 
 # Element picker
 
-A dev-only overlay that turns "the thing on the right that looks squeezed" into an exact reference.
-The user clicks **Pick** (bottom-left) or presses **Alt+Shift+X**, hovers, clicks, and pastes:
+A dev-only overlay that turns "the thing on the right that looks squeezed" into an exact reference — and lets the
+user fix design details themselves. A **[⌖ Pick | ✎ Edit]** switch sits bottom-left. In **Pick** (**Alt+Shift+X**)
+the user hovers, clicks, and pastes:
 
 ```
 [UI element]
@@ -17,14 +18,122 @@ Path: div.orders-panel > div.toolbar > button.chip
 Page: /orders
 Size: 83×48 at x=1005, y=101 (window 1496×674)
 Styles: font 14px/20px 400 · color … · background … · padding … · radius 8px · display inline-flex
+Box: width 83px (min auto, max none) · height 48px (…) · box-sizing border-box · flex 0 1 auto · align-self auto · …
+Parent: div.toolbar — display flex · direction row · wrap nowrap · gap 8px · justify normal · align center · 3 children · width 420px · …
 ```
 
-## When the user pastes a `[UI element]` block
+## When a `[UI element]` block arrives (pasted, added by the hook, or from `get_picked_elements`)
 
 It is a pointer, not an instruction. Open the `Component` file (and `Inside` files for context), find the
-element by its classes, attributes or text, and treat `Size` / `Styles` as ground truth for what is on screen.
-Do what the user asked alongside it. With no `Component` line, search the codebase for the classes in `Path`
-and the text in `Element`; `Page` tells you which route or template rendered it.
+element by its classes, attributes or text, and treat `Size` / `Styles` / `Box` / `Parent` as ground truth for
+what is on screen. Sizing problems such as "squeezed" or "overflowing" usually come from `Parent`, so check its
+display, gap and width first. Do what the user asked alongside it. With no `Component` line, search the codebase
+for the classes in `Path` and the text in `Element`. `Page` tells you which route or template rendered it.
+
+**`Layout changes tried live in the browser`** lines list edits the user made in the picker's Edit-mode panel
+(`prop before → after`, for the element and its parent). The user saw the result and wants it, so make the
+same change in source. Use the project's styling method (CSS module, Tailwind classes, styled-components and so
+on), not inline styles. Edit the rule that sets the `before` value. If the user's message says otherwise, follow
+the message.
+
+**Changes marked `(already saved to file:line)` are already in source**: the apply server wrote them into that CSS
+rule. Don't redo them; at most glance at that line. Only the unmarked changes (the panel said "Preview only":
+inline styles, CSS-in-JS, CSS modules, Tailwind/utility classes, Sass) need you.
+
+## Edit mode (no Claude involved)
+
+In **Edit** (**Alt+Shift+E**) a click selects an element (↑ / ↓ parent / child, Esc deselects, Esc again leaves) and
+opens a Figma-style design panel: Frame (W/H with Fixed / Hug / Fill, min/max, padding), Auto layout (direction,
+3×3 alignment grid, gap, space between, padding), Appearance (opacity, radius), Fill, Stroke, Text. Changes preview
+live; on commit, `bridge/apply.mjs` writes each one into the CSS rule that currently sets it (or adds it to the
+element's class rule) in a `.css` file or an `.html` `<style>` block under its root, keeping formatting. Reset puts
+the original text back. Nothing reaches Claude unless the user presses **Copy for Claude**.
+
+Also in Edit: **Shift+click** multi-selects (one edit applies to each); **Shift+A** wraps the selected siblings in
+`<div class="auto-layout-N">` plus a flex rule (direction and gap guessed from positions); **Delete / Backspace** removes
+the selection from the page and the `.html` file; **⌘Z / ⌘⇧Z** undo / redo saved edits in file and page (server keeps
+50 per file in memory, `POST /__element-picker/undo`). Components (same `data-component` or class list) get a switch:
+**Instance** (default: a style edit adds a `base--N` modifier class and a `.base.base--N` rule; Delete / wrap affect this
+instance) or **Main component** (shared rule; Delete / wrap inside an instance apply to every instance by relative path,
+one write, refused if any instance differs). **Moving**: drag a selected element (blue line between siblings, blue box
+for a container; 4 px threshold, Esc cancels), **Alt+arrows** (siblings), **Alt+Shift+↑** (out of the parent) —
+`POST /__element-picker/move`, one write and one undo step; in Main component mode a move inside an instance happens
+in every instance, and moving out of the component needs Instance. **⌘D** duplicates right after itself without the id
+(`POST /__element-picker/duplicate`). Structural edits only touch static `.html` files and are refused when the
+element's path, tag or class don't match the source; script-generated and framework elements are Preview only.
+Edit opens the panel at once (empty state: hint, Browse components, Libraries); Esc deselects and keeps it open. The
+panel steps aside when it would cover the selection; drag its header to place it (remembered), double-click to reset.
+The widget is **Pick | Edit** (Alt+Shift+X / E), a light / dark theme toggle and a collapse button
+(**Alt+Shift+H**): widget, panel and toasts shrink to one icon (the mode stays on); both remembered. The look is
+Framer's properties panel: 12px / 500 text, borderless 30px wells with 8px radius, faint dividers, raised-pill segmented
+controls, #111 / #fff panel with 12px radius and one shadow, AA contrast (white text on #0b6fd6, not #09f). The
+Libraries section is hidden for now (`LIBRARIES_ENABLED = false`; `libraries: true` or `window.__EP_LIBRARIES__ = true`).
+A first-run card explains Pick and Edit once. The **?** button (card + every shortcut) is hidden for now:
+`HELP_ENABLED = false`; the `help: true` option or `window.__EP_HELP__ = true` turns it on.
+
+**Libraries** (panel section): paste a Figma file, tokens.json (Tokens Studio / DTCG), CSS file or web page URL; the
+apply server (`bridge/libraries.mjs`) analyzes it into colors, text styles, spacing, radius and components, stored in
+`<root>/.element-picker/libraries.json`. The panel then offers swatches (writing `var(--token)` when the page defines
+it), text styles (one saved edit), spacing / radius suggestions, the matching Figma component in the header, and an
+off-library dot. **Components UI is hidden for now** (`COMPONENTS_ENABLED = false` in `element-picker.ts`; the
+`components: true` option or `window.__EP_COMPONENTS__ = true` turns it on; endpoints unchanged). **Components mode** is a browser of every attached Figma component (cards, thumbnails fetched in
+batches, search, library filter, detail with variant chips, Apply / Link / Place after selection / Copy for Claude /
+Open in Figma). Dragging a card onto a static `.html` page writes markup with `fig-<component>-<layer>` classes and
+their rules (`POST /__element-picker/insert`, one undo); other pages are refused (static .html only). The Edit panel
+keeps a **Suggested** strip (max 3, by tag / role / classes / enclosing components) with thumbnails (cached in
+`.element-picker/thumbs/`) and variant menus. **Link** saves element ↔ component in `.element-picker/component-map.json` (header: *Figma:
+Button / Large*); **Apply** maps the component's node (fills, strokes, radius, auto layout, shadows, first text) to CSS
+and saves it as one edit; **Copy for Claude** gives file key, node id and the element reference — use the Figma MCP
+(`get_design_context`) with them. Figma needs a personal access token: env `FIGMA_TOKEN` or the panel saves it to
+`~/.claude/element-picker/figma-token` (0600); never echo or log it. Private / link-local URLs are refused.
+
+### Import via MCP (Figma library without a token)
+
+When the user pastes the "Load via Claude" prompt (or asks to load a Figma library into the picker), read the file
+with the Figma MCP connector (`get_metadata` / `search_design_system` / `get_variable_defs`; ask which file if unknown)
+and POST it. No Figma token is needed.
+
+`POST http://localhost:<port>/__element-picker/library/import`, headers `Origin: http://localhost:<port>` and
+`content-type: application/json`, body `{ "library": { … } }`, max 2 MB. Answer: `{ "ok": true, "library": {…} }`,
+or `{ "ok": false, "reason": "…" }` (HTTP 200) when the shape is wrong.
+
+```json
+{
+  "library": {
+    "name": "Acme UI",
+    "source": "claude-mcp",
+    "url": "https://www.figma.com/design/AbC123/Acme-UI",
+    "colors": [{ "name": "Brand/Primary", "value": "#3b5bdb", "cssVar": "--brand-primary" }],
+    "text": [{ "name": "Body/M", "fontFamily": "Inter", "fontSize": "16px", "fontWeight": "400", "lineHeight": "24px" }],
+    "spacing": [{ "name": "space-4", "value": "16px" }],
+    "radius": [{ "name": "radius-m", "value": "8px" }],
+    "components": [
+      { "name": "Button", "nodeId": "12:34", "description": "Primary action",
+        "variants": [{ "name": "Size=Large", "nodeId": "12:35" }] }
+    ],
+    "notes": ["Read with the Figma MCP connector"]
+  }
+}
+```
+
+Rules: only these keys (plus optional `fileKey`; it is taken from a Figma `url` otherwise); every value is a short
+plain string (no `<>{};`); `value` in colors must be a CSS color; sizes are `16px` / `1rem` / `50%`; `nodeId` like
+`12:34`. Caps: components ≤ 1000, colors ≤ 200, text ≤ 200, spacing / radius ≤ 200, variants ≤ 200 per component.
+Unknown keys reject the whole import. `name` is required, plus at least one of components / colors / text / spacing /
+radius. `source` defaults to `claude-mcp` (the panel shows *via Claude*). Same `name` = update that library and keep
+its id; only the lists sent are replaced, so a components-only import keeps its colors and text styles. Example:
+
+```bash
+curl -s http://localhost:5180/__element-picker/library/import \
+  -H 'Origin: http://localhost:5180' -H 'content-type: application/json' \
+  -d '{"library":{"name":"Acme UI","url":"https://www.figma.com/design/AbC123/Acme-UI","components":[{"name":"Button","nodeId":"12:34"}]}}'
+```
+
+The panel reloads its libraries when the browser window regains focus. With a `url` / `fileKey`, a token later adds
+thumbnails, Apply and Place for these components.
+
+If the user mentions something they picked and no block arrived, call the `get_picked_elements` tool
+(element-picker MCP server). To have the user point at something, ask them to pick it and call `wait_for_pick`.
 
 ## Files in this skill (`templates/`)
 
@@ -35,7 +144,13 @@ and the text in `Element`; `Page` tells you which route or template rendered it.
 | `element-picker.iife.js` | Drop-in `<script>`: installs itself; options via `window.ElementPickerOptions`. For server-rendered pages and plain HTML. |
 | `gen-component-map.mjs` | Tag → file map for Angular, Lit, Stencil and plain web components (their DOM has no source info). |
 
-Options: `{ componentFiles, libraryPrefixes: ['mat-', 'sl-'], rootPrefix: '/abs/path/to/project' }`.
+| `../bridge/server.mjs` | Optional MCP server: receives picks over HTTP (127.0.0.1:47381, localhost pages only) and serves `get_picked_elements` / `wait_for_pick`. |
+| `../bridge/hook.mjs` | Optional `UserPromptSubmit` hook: adds waiting picks to the user's next message. |
+| `../bridge/apply.mjs` | Optional apply server for Edit mode: `node …/bridge/apply.mjs --root .` (127.0.0.1:47382, localhost pages only, `.css`/`.html` under root only), or `createApplyHandler({ root })` mounted in a Node server. Also serves the panel's design libraries from `bridge/libraries.mjs` (keep both files together). |
+
+Options: `{ componentFiles, libraryPrefixes: ['mat-', 'sl-'], rootPrefix: '/abs/path/to/project', bridge: true | 'http://127.0.0.1:47381', apply: false | 'http://…/__element-picker/apply' }`.
+By default picks are only copied to the clipboard. `bridge` also sends them to the bridge. `apply` defaults to
+same-origin `/__element-picker/apply`, then `http://127.0.0.1:47382/__element-picker/apply`; `false` = preview only.
 
 ## Installing it in a project
 
@@ -67,22 +182,38 @@ Options: `{ componentFiles, libraryPrefixes: ['mat-', 'sl-'], rootPrefix: '/abs/
    add `"prestart"` and `"prebuild"` (or `"predev"`) scripts: `node scripts/gen-component-map.mjs [out]`
    (default `src/app/dev/component-files.ts`; give a `.js` path for JS projects), run it once, and pass the
    exported `COMPONENT_FILES` as `componentFiles`.
-4. **Overlays must stay open while picking** — the template already does this; keep it if you adapt the file:
-   presses, focus and Escape on the picker's own UI (and every press while picking) are stopped in the
+4. **Overlays must stay open while picking and editing** — the template already does this; keep it if you adapt the file:
+   presses, focus and Escape on the picker's own UI (and every press while picking or editing) are stopped in the
    **capture phase on `window`**, before any app listener, and the click handler returns early when not
    picking. That keeps panels that close on outside click, focus-out or Escape open while the user picks in them.
 5. **Verify in a browser before reporting** — the capture-phase listeners can silently eat every click if a
    guard is lost. With picking **off**, a normal button in the app must still work; with an overlay open,
-   pressing Pick must leave it open; a pick must copy text that names the component where the stack allows.
+   pressing Pick must leave it open; a pick must copy text that names the component where the stack allows;
+   in Edit mode a click must select (not reach the app) and open the panel.
    (Playwright or the user's browser; never skip, and say which you used.)
-6. **Report**: how to start it (button bottom-left / Alt+Shift+X), ↑ / ↓ for parent / child, Shift+click to
-   collect several, Esc to stop — and which "source files reported from" column applies to this project.
+6. **Report**: how to start it (Pick / Edit switch bottom-left, Alt+Shift+X / Alt+Shift+E), ↑ / ↓ for parent /
+   child, Shift+click to collect several, Edit mode to change the design live, Esc to stop — and which "source
+   files reported from" column applies to this project, and whether Edit mode saves (step 8).
+7. **Offer the bridge** if `claude mcp list` doesn't show `element-picker`. The bridge sends picks without the
+   clipboard. It changes the user's global Claude config, so ask before doing it:
+   `claude mcp add --scope user element-picker -- node ~/.claude/skills/element-picker/bridge/server.mjs`, plus a
+   `UserPromptSubmit` hook in `~/.claude/settings.json` running `node ~/.claude/skills/element-picker/bridge/hook.mjs`.
+   The user must start a new session for the MCP server to load. Pages on a LAN address need
+   `ELEMENT_PICKER_ORIGINS`, set in the MCP server's env.
+8. **Offer the apply server** so Edit mode saves to source. It only edits plain `.css` files and `.html` `<style>`
+   blocks under its root, and only localhost pages may call it. For Vite, webpack, Next.js and other dev servers:
+   run `node ~/.claude/skills/element-picker/bridge/apply.mjs --root .` from the project root alongside the dev
+   server (e.g. an `"dev:apply"` script, or `concurrently`). A project with its own Node dev server can mount
+   `createApplyHandler({ root })` from `bridge/apply.mjs` at `/__element-picker/apply` instead (same origin, no extra
+   port). With Tailwind, CSS-in-JS or CSS modules most changes stay "Preview only" — say so.
 
 ## Changing the picker itself
 
-Edit `templates/element-picker.ts`, then rebuild the two JS files from it (esbuild):
-`esbuild element-picker.ts --format=esm --target=es2020 --outfile=element-picker.js` and an IIFE bundle of an
-entry that calls `installElementPicker(window.ElementPickerOptions || {})` into `element-picker.iife.js`.
+Edit `templates/element-picker.ts`, then run `npm install` (once) and `npm run build` in the skill folder.
+Esbuild rebuilds `element-picker.js` and `element-picker.iife.js`. Run `npm test` to type-check, build, and run
+the end-to-end test in Chrome (`test/run.mjs`). It covers the app's clicks, overlays staying open, Pick and Edit
+modes, the design panel, saving through the apply server (on a temp copy of the fixture), the bridge, the hook
+and the MCP tools.
 
 ## Sharing it
 

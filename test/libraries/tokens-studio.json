@@ -1,0 +1,26 @@
+{
+  "global": {
+    "colors": {
+      "brand": { "value": "#7b61ff", "type": "color" },
+      "accent": { "value": "{colors.brand}", "type": "color" }
+    },
+    "spacing": {
+      "sm": { "value": "8", "type": "spacing" },
+      "md": { "value": "16", "type": "spacing" }
+    },
+    "borderRadius": {
+      "lg": { "value": "10", "type": "borderRadius" }
+    },
+    "fontFamilies": {
+      "serif": { "value": "Georgia", "type": "fontFamilies" }
+    },
+    "typography": {
+      "body": {
+        "value": { "fontFamily": "{fontFamilies.serif}", "fontWeight": "Bold", "fontSize": "20", "lineHeight": "28", "letterSpacing": "2%" },
+        "type": "typography"
+      }
+    }
+  },
+  "$themes": [],
+  "$metadata": { "tokenSetOrder": ["global"] }
+}

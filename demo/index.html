@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picker demo — Orbit Store</title>
+<style>
+  :root { --ink: #1c1917; --muted: #78716c; --line: #e7e5e4; --bg: #fafaf9; --accent: #0f766e; --accent-soft: #ccfbf1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  button { font: inherit; cursor: pointer; }
+
+  .site-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  .logo { font-weight: 700; letter-spacing: -0.02em; font-size: 18px; }
+  .nav { display: flex; gap: 24px; }
+  .nav a { color: var(--muted); text-decoration: none; }
+  .nav a:hover { color: var(--ink); }
+  .account { position: relative; }
+  .account-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 12px; }
+  .menu { position: absolute; right: 0; top: calc(100% + 6px); width: 200px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.1); display: none; }
+  .menu.open { display: block; }
+  .menu button { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; background: none; border-radius: 6px; }
+  .menu button:hover { background: var(--bg); }
+
+  .hero { padding: 56px 32px 32px; max-width: 1100px; margin: 0 auto; }
+  .hero h1 { font-size: 40px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.03em; }
+  .hero p { color: var(--muted); margin: 0 0 20px; max-width: 520px; }
+  .btn { padding: 10px 18px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  .btn.ghost { background: #fff; color: var(--accent); }
+  .hero-actions { display: flex; gap: 10px; width: 100%; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 0 32px 64px; }
+  /* Deliberately cramped: the toolbar is too narrow for its chips — try fixing it in Edit mode. */
+  .toolbar { display: flex; gap: 14px; align-items: flex-start; width: 520px; padding: 8px 0; margin-bottom: 16px; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; }
+  .chip { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .search { flex: 1; min-width: 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-radius: 112px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 0px; overflow: hidden; width: 100%; }
+  .card .thumb { height: 140px; width: fit-content; }
+  .card .body { padding: 14px 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 14px; }
+  .card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .price { font-weight: 600; }
+  .add { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .feature { padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .feature h3 { margin: 0 0 6px; font-size: 15px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .newsletter { margin-top: 40px; padding: 24px; background: #fff; border: 1px solid var(--line); border-radius: 12px; display: flex; gap: 24px; align-items: center; }
+  .newsletter form { display: flex; gap: 8px; flex: 1; }
+  .newsletter input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+
+  .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; place-items: center; z-index: 20; }
+  .backdrop.open { display: grid; }
+  .dialog { width: 420px; background: #fff; border-radius: 14px; padding: 22px; }
+  .dialog h2 { margin: 0 0 8px; }
+  .dialog footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+  footer.site-footer { border-top: 1px solid var(--line); padding: 24px 32px; color: var(--muted); font-size: 13px; text-align: center; }
+  .auto-layout-1 { display: block; flex-direction: row; gap: 4px; align-items: flex-start; flex-wrap: nowrap; }
+  .auto-layout-2 { display: flex; flex-direction: row; gap: 20px; align-items: flex-start; flex-wrap: nowrap; }
+</style>
+</head>
+<body>
+  <header class="site-header" data-component="SiteHeader" data-source="demo/index.html">
+    <div class="logo">Orbit Store</div>
+    <nav class="nav" data-component="MainNav"><a href="#">Shop</a><a href="#">Journal</a><a href="#">Help</a></nav>
+    <div class="account" data-component="AccountMenu">
+      <button class="account-btn" id="accountBtn" aria-haspopup="menu" aria-expanded="false"><span class="avatar">LB</span> Account</button>
+      <div class="menu" id="accountMenu" role="menu">
+        <button role="menuitem">Orders</button><button role="menuitem">Saved items</button><button role="menuitem">Settings</button><button role="menuitem">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" data-component="Hero" data-source="demo/index.html">
+    <div class="auto-layout-2">
+      <h1>Objects for slow mornings</h1>
+      <p>Ceramics, linen and lamps made in small batches. Open the account menu or the dialog, then pick inside it — it stays open. Switch to <strong>Edit</strong> (bottom-left) and click the filter toolbar: change its gap or padding and it's saved straight into this page's CSS.</p>
+    </div>
+  </section>
+
+  <main>
+
+    <div class="grid" data-component="ProductGrid" data-source="demo/index.html" id="grid"><button class="chip">Lighting</button></div>
+
+    <!-- Three static instances of one component: select one in Edit mode to see "Feature · 3 instances". -->
+    <section class="features" data-component="FeatureRow" data-source="demo/index.html">
+      <div class="feature" data-component="Feature"><h3>Free shipping</h3><p>On every order over $60.</p></div>
+      <div class="feature" data-component="Feature"><h3>Made by hand</h3><p>Small studios, small batches.</p></div>
+      <div class="feature" data-component="Feature"><h3>30-day returns</h3><p>Not right? Send it back.</p></div>
+    </section>
+
+    <section class="newsletter" data-component="NewsletterSignup" data-source="demo/index.html">
+      <div><strong>Join the list</strong><br><span style="color: var(--muted)">One letter a month.</span></div>
+      <form onsubmit="event.preventDefault(); this.querySelector('button').textContent = 'Subscribed ✓'">
+        <input type="email" placeholder="you@example.com" aria-label="Email"><button class="btn">Subscribe</button>
+      </form>
+    </section>
+  </main>
+
+  <div class="backdrop" id="backdrop">
+    <div class="dialog" role="dialog" aria-label="Discount" data-component="DiscountDialog" data-source="demo/index.html">
+      <h2>10% off your first order</h2>
+      <p>Use code <strong>SLOW10</strong> at checkout.</p>
+      <rating-stars value="4"></rating-stars>
+      <footer><button class="btn ghost" id="closeDialog">Close</button><button class="btn">Copy code</button></footer>
+    </div>
+  </div>
+
+  <footer class="site-footer" data-component="SiteFooter">© Orbit Store — a demo page for the element picker</footer>
+
+  <script>
+    // ProductCard "component": rendered from data, like a framework would.
+    const products = [
+      ['Stoneware mug', 'Ceramics', 28, '#d6d3d1'], ['Linen napkins, set of 4', 'Textiles', 36, '#e7e5e4'],
+      ['Arc table lamp', 'Lighting', 140, '#a8a29e'], ['Speckled bowl', 'Ceramics', 32, '#f5f5f4'],
+      ['Wool throw', 'Textiles', 120, '#d6d3d1'], ['Paper pendant', 'Lighting', 95, '#e7e5e4'],
+    ];
+    grid.innerHTML = products.map(([name, cat, price, color]) => `
+      <article class="card" data-component="ProductCard" data-source="demo/index.html">
+        <div class="thumb" style="background:${color}"></div>
+        <div class="body"><h3>${name}</h3><span style="color:var(--muted)">${cat}</span>
+          <div class="meta"><span class="price">$${price}</span><button class="add">Add to cart</button></div></div>
+      </article>`).join('');
+    grid.addEventListener('click', (e) => { if (e.target.matches('.add')) e.target.textContent = 'Added ✓'; });
+
+    // Account menu: closes on outside click and Escape — the picker must keep it open while picking.
+    accountBtn.onclick = () => { const open = accountMenu.classList.toggle('open'); accountBtn.setAttribute('aria-expanded', open); };
+    document.addEventListener('mousedown', (e) => { if (!e.target.closest('.account')) accountMenu.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { accountMenu.classList.remove('open'); backdrop.classList.remove('open'); } });
+
+    // Dialog: closes on backdrop click.
+    openDialog.onclick = () => backdrop.classList.add('open');
+    closeDialog.onclick = () => backdrop.classList.remove('open');
+    backdrop.addEventListener('mousedown', (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); });
+
+    // A web component with shadow DOM — the picker looks inside it.
+    customElements.define('rating-stars', class RatingStars extends HTMLElement {
+      connectedCallback() {
+        const v = +this.getAttribute('value');
+        this.attachShadow({ mode: 'open' }).innerHTML = `<style>.stars{display:flex;gap:2px;color:#f59e0b;font-size:20px}.off{color:#d6d3d1}</style>
+          <div class="stars">${[1,2,3,4,5].map((i) => `<span class="${i <= v ? 'on' : 'off'}">★</span>`).join('')}</div>`;
+      }
+    });
+  </script>
+  <script src="/element-picker.iife.js"></script>
+</body>
+</html>

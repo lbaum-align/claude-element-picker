@@ -1,0 +1,22 @@
+{
+  "color": {
+    "$type": "color",
+    "ink": { "$value": "#1d1d1f" },
+    "brand": { "$value": "{color.ink}", "$description": "An alias" }
+  },
+  "space": {
+    "$type": "dimension",
+    "md": { "$value": { "value": 12, "unit": "px" } },
+    "lg": { "$value": "24px" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "card": { "$value": "12px" }
+  },
+  "type": {
+    "heading": {
+      "$type": "typography",
+      "$value": { "fontFamily": ["Georgia", "serif"], "fontSize": "20px", "fontWeight": 700, "lineHeight": 1.4, "letterSpacing": "0.5px" }
+    }
+  }
+}
