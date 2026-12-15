@@ -44,6 +44,12 @@ export interface PickerOptions {
   /** Show the Libraries section in the Edit panel (attach Figma / tokens / CSS). Off by default for now; also
    *  window.__EP_LIBRARIES__ = true. */
   libraries?: boolean;
+  /** Show the widget's icon buttons (light / dark theme, collapse). Off by default for now; also
+   *  window.__EP_ICONS__ = true. */
+  icons?: boolean;
+  /** Show the first-run card ("Point at your UI instead of describing it"). Off by default for now; also
+   *  window.__EP_INTRO__ = true. */
+  intro?: boolean;
 }
 
 /** Components features are hidden for now (to be resumed): one switch for the whole UI. */
@@ -55,6 +61,13 @@ let helpOn = HELP_ENABLED;
 /** The Libraries section of the Edit panel is hidden for now (the server routes stay). */
 const LIBRARIES_ENABLED = false;
 let libsOn = LIBRARIES_ENABLED;
+/** The widget's icon buttons (theme, collapse) are hidden for now: the theme follows the system, and Alt+Shift+H
+ *  still collapses. */
+const ICONS_ENABLED = false;
+let iconsOn = ICONS_ENABLED;
+/** The first-run card is hidden for now: the widget's own flash messages say what each mode does. */
+const INTRO_ENABLED = false;
+let introOn = INTRO_ENABLED;
 
 const ATTR = 'data-element-picker';
 const KEPT_ATTRS = ['aria-label', 'role', 'placeholder', 'title', 'type', 'name', 'href', 'data-testid'];
@@ -128,6 +141,8 @@ export function installElementPicker(options: PickerOptions = {}): void {
   compsOn = COMPONENTS_ENABLED || options.components === true || (window as unknown as { __EP_COMPONENTS__?: unknown }).__EP_COMPONENTS__ === true;
   helpOn = HELP_ENABLED || options.help === true || (window as unknown as { __EP_HELP__?: unknown }).__EP_HELP__ === true;
   libsOn = LIBRARIES_ENABLED || options.libraries === true || (window as unknown as { __EP_LIBRARIES__?: unknown }).__EP_LIBRARIES__ === true;
+  iconsOn = ICONS_ENABLED || options.icons === true || (window as unknown as { __EP_ICONS__?: unknown }).__EP_ICONS__ === true;
+  introOn = INTRO_ENABLED || options.intro === true || (window as unknown as { __EP_INTRO__?: unknown }).__EP_INTRO__ === true;
   const saved = store.get('theme');
   theme = saved === 'light' || saved === 'dark' ? saved : typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   collapsed = store.get('collapsed') === '1';
@@ -158,9 +173,9 @@ export function installElementPicker(options: PickerOptions = {}): void {
     `<button type="button" data-mode="pick" title="Pick an element and copy a reference to it for Claude (Alt+Shift+X)">${I.pick}<span>Pick</span></button>` +
     `<button type="button" data-mode="edit" title="Edit an element's design live — saves to your CSS (Alt+Shift+E)">${I.edit}<span>Edit</span></button>` +
     (compsOn ? `<button type="button" data-mode="components" title="Your Figma components: browse, drag onto the page, apply or link (Alt+Shift+C)">${I.comps}<span>Components</span></button>` : '') +
-    `<i class="ep-sep"></i>` +
+    (helpOn || iconsOn ? `<i class="ep-sep"></i>` : '') +
     (helpOn ? `<button type="button" class="ep-ico" data-ui="help" title="What is this? How it works and the keyboard shortcuts" aria-label="Help">${I.help}</button>` : '') +
-    `<button type="button" class="ep-ico" data-ui="theme"></button><button type="button" class="ep-ico" data-ui="collapse"></button>`;
+    (iconsOn ? `<button type="button" class="ep-ico" data-ui="theme"></button><button type="button" class="ep-ico" data-ui="collapse"></button>` : '');
   document.body.append(box, tag, selBox, sizeTag, toast, panel, toggle, fab, dropLine, dropBox, intro, ghost);
   paintToggleUi();
 
@@ -269,7 +284,7 @@ function setMode(want: Mode | 'components'): void {
   if (segment() === 'components') flash('Components: drag a card onto the page, or select an element and apply one.');
   if (mode === 'edit') void applyEndpoint();
   if (mode === 'off') hideIntro();
-  else if (store.get('intro') !== 'done') showIntro(false);
+  else if (introOn && store.get('intro') !== 'done') showIntro(false);
   render();
 }
 
@@ -2391,9 +2406,9 @@ function injectStyles(): void {
       outline: 2px solid #7c3aed; background: rgba(124, 58, 237, 0.08); border-radius: 2px; }
     html.element-editing [${ATTR}="box"] { outline: 1px solid #0d99ff; background: none; border-radius: 0; }
     [${ATTR}="tag"] { position: fixed; display: none; z-index: 2147483001; pointer-events: none; max-width: 90vw;
-      padding: 2px 8px; border-radius: 4px; background: #7c3aed; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      padding: 2px 9px; border-radius: 4px; background: #7c3aed; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       font: 500 12px/20px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    html.element-editing [${ATTR}="tag"] { background: ${ACC}; padding: 0 6px; border-radius: 3px; font: 500 11px/18px ${FONT}; }
+    html.element-editing [${ATTR}="tag"] { background: ${ACC}; padding: 1px 8px; border-radius: 3px; font: 500 11px/20px ${FONT}; }
     [${ATTR}="sel"] { position: fixed; display: none; z-index: 2147483000; pointer-events: none; outline: 1px solid #0d99ff; }
     [${ATTR}="sel"] i { position: absolute; width: 7px; height: 7px; box-sizing: border-box; background: #fff; border: 1px solid #0d99ff; }
     [${ATTR}="sel"] i:nth-child(1) { left: -4px; top: -4px; } [${ATTR}="sel"] i:nth-child(2) { right: -4px; top: -4px; }
@@ -2404,10 +2419,10 @@ function injectStyles(): void {
     [${ATTR}="flash"].on { opacity: 1; animation: ep-flash 1.1s ease-out forwards; }
     @keyframes ep-flash { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
     [${ATTR}="size"] { position: fixed; display: none; z-index: 2147483001; pointer-events: none; padding: 0 5px; border-radius: 3px;
-      background: ${ACC}; color: #fff; font: 500 11px/18px ${FONT}; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      background: ${ACC}; color: #fff; font: 500 11px/20px ${FONT}; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     ${T} { position: fixed; left: 12px; bottom: 12px; z-index: 2147483002; display: flex; gap: 2px; padding: 3px; border-radius: 10px;
-      background: var(--ep-bg); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.5), 0 4px 14px rgba(0,0,0,0.25); font: 500 11px/1 ${FONT}; }
+      background: var(--ep-bg); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.5), 0 4px 14px rgba(0,0,0,0.25); font: 500 12px/1 ${FONT}; }
     ${T} button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px;
       border-radius: 7px; color: var(--ep-text2); cursor: pointer !important; font: inherit; transition: background 0.12s, color 0.12s; }
     ${T} button * { cursor: pointer !important; }
@@ -2430,7 +2445,7 @@ function injectStyles(): void {
     ${P} { position: fixed; top: 8px; right: 8px; z-index: 2147483002; display: none; width: 312px; max-height: calc(100vh - 16px);
       overflow: hidden auto; box-sizing: border-box; background: var(--ep-bg); color: var(--ep-text); border-radius: 12px;
       box-shadow: 0 0 0 0.5px rgba(0,0,0,0.6), 0 0 0 1px var(--ep-edge) inset, 0 12px 32px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.2);
-      font: 400 11px/16px ${FONT}; letter-spacing: 0.005em; text-align: left; color-scheme: dark; -webkit-font-smoothing: antialiased;
+      font: 500 12px/1.5 ${FONT}; letter-spacing: normal; text-align: left; color-scheme: dark; -webkit-font-smoothing: antialiased;
       scrollbar-width: thin; scrollbar-color: var(--ep-scroll) transparent; cursor: default; }
     ${P}.on { display: block; }
     ${P}.ep-wide { width: 380px; }
@@ -2450,7 +2465,7 @@ function injectStyles(): void {
     [${ATTR}="dropbox"] { position: fixed; display: none; z-index: 2147483000; pointer-events: none; outline: 2px solid #0d99ff; background: rgba(13,153,255,0.06); }
     html.ep-dragging, html.ep-dragging * { cursor: grabbing !important; user-select: none !important; }
     ${P} .ep-hint { margin-top: 8px; color: var(--ep-text2); line-height: 17px; }
-    ${P} .ep-hint span { color: var(--ep-muted); font-size: 10.5px; }
+    ${P} .ep-hint span { color: var(--ep-muted); font-size: 12px; }
     ${P}[data-ep-theme="light"], ${T}[data-ep-theme="light"], [${ATTR}="toast"][data-ep-theme="light"] {
       box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14), 0 10px 28px rgba(0,0,0,0.14), 0 2px 6px rgba(0,0,0,0.08); }
     ${P} .ep-btn.ep-pri { color: #fff; }
@@ -2494,7 +2509,7 @@ function injectStyles(): void {
     ${P} .ep-cthumb img, ${P} .ep-big img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
     ${P} .ep-cthumb svg { width: 18px; height: 18px; }
     ${P} .ep-card > b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
-    ${P} .ep-cmeta { display: flex; gap: 6px; padding: 0 2px; font-size: 10.5px; color: var(--ep-muted); }
+    ${P} .ep-cmeta { display: flex; gap: 6px; padding: 0 2px; font-size: 11px; color: var(--ep-muted); }
     ${P} .ep-cmeta em { font-style: normal; padding: 0 5px; border-radius: 6px; background: rgba(13,153,255,0.14); color: var(--ep-comp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     ${P} .ep-cmeta i { font-style: normal; white-space: nowrap; }
     ${P} .ep-cmeta i.ep-via { color: #d97757; }
@@ -2503,7 +2518,7 @@ function injectStyles(): void {
     ${P} .ep-claude { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
     ${P} .ep-claude .ep-btn { gap: 6px; height: 26px; padding: 0 10px; }
     ${P} .ep-claude .ep-btn svg { color: #d97757; }
-    ${P} .ep-badge { flex: none; padding: 0 6px; border-radius: 6px; background: rgba(217, 119, 87, 0.16); color: #d97757; font: 600 10px/16px ${FONT}; font-style: normal; white-space: nowrap; }
+    ${P} .ep-badge { flex: none; padding: 0 7px; border-radius: 6px; background: rgba(217, 119, 87, 0.16); color: #d97757; font: 600 11px/18px ${FONT}; font-style: normal; white-space: nowrap; }
     ${P} .ep-note.ep-wrap { white-space: normal; }
     ${P} .ep-detail { display: flex; flex-direction: column; gap: 8px; }
     ${P} .ep-backb svg { width: 12px; height: 12px; }
@@ -2537,13 +2552,13 @@ function injectStyles(): void {
     [${ATTR}="intro"] .ep-kp { background: #7c3aed; } [${ATTR}="intro"] .ep-ke { background: ${ACC}; } [${ATTR}="intro"] .ep-kc { background: ${ACC}; }
     [${ATTR}="intro"] .ep-more { margin-top: 8px; color: var(--ep-muted); font-size: 11px; }
     [${ATTR}="intro"] .ep-keys { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ep-line); font-size: 11px; }
-    [${ATTR}="intro"] kbd { font: 500 10.5px/16px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 5px; border-radius: 5px; background: var(--ep-field); color: var(--ep-text); white-space: nowrap; }
+    [${ATTR}="intro"] kbd { font: 500 11px/18px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 5px; border-radius: 5px; background: var(--ep-field); color: var(--ep-text); white-space: nowrap; }
     [${ATTR}="intro"] .ep-keys span { color: var(--ep-text2); }
     [${ATTR}="intro"] button { all: unset; display: inline-block; margin-top: 12px; padding: 5px 14px; border-radius: 10px; background: ${ACC}; color: #fff; font-weight: 600; cursor: pointer !important; }
     ${P} .ep-libcomp.ep-linked { box-shadow: inset 0 0 0 1px var(--ep-comp); }
     ${P} .ep-csearch { margin-bottom: 6px; }
     ${P} .ep-clist { display: flex; flex-direction: column; gap: 2px; max-height: 340px; overflow: auto; margin-right: -4px; padding-right: 4px; }
-    ${P} .ep-cgh { margin: 6px 0 2px; color: var(--ep-muted); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    ${P} .ep-cgh { margin: 8px 0 4px; color: var(--ep-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
     ${P} .ep-comp { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 6px; }
     ${P} .ep-comp:hover { background: var(--ep-hover); }
     ${P} .ep-comp.on { box-shadow: inset 0 0 0 1px var(--ep-comp); }
@@ -2553,53 +2568,53 @@ function injectStyles(): void {
     ${P} .ep-cbtns { flex: none; display: flex; gap: 0; }
     ${P} .ep-cbtns .ep-ib.on { color: var(--ep-comp); }
     ${P} .ep-cv { margin-top: 3px; height: 22px; }
-    ${P} .ep-cv select { font-size: 10.5px; }
+    ${P} .ep-cv select { font-size: 11px; }
     ${P} .ep-libcomp em { margin-left: auto; color: var(--ep-muted); font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     ${P} .ep-fold { all: unset; display: flex; align-items: center; gap: 4px; margin-left: -4px; cursor: pointer !important; font-weight: 600; color: var(--ep-text); }
     ${P} .ep-libs.ep-empty .ep-fold { color: var(--ep-muted); font-weight: 500; }
     ${P} .ep-fold svg { width: 12px; height: 12px; color: var(--ep-muted); transition: transform 0.12s; }
     ${P} .ep-fold.on svg { transform: rotate(90deg); }
-    ${P} .ep-count { margin-left: 2px; padding: 0 5px; border-radius: 8px; background: var(--ep-field); color: var(--ep-muted); font: 500 10px/16px ${FONT}; font-style: normal; }
+    ${P} .ep-count { margin-left: 2px; padding: 0 6px; border-radius: 8px; background: var(--ep-field); color: var(--ep-muted); font: 500 11px/18px ${FONT}; font-style: normal; }
     ${P} .ep-libadd { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
     ${P} .ep-libadd .ep-f { flex: 1; }
     ${P} .ep-libadd .ep-btn { gap: 6px; }
     ${P} .ep-btn[disabled] { opacity: 0.6; }
     ${P} .ep-spin { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; border-right-color: transparent; animation: ep-spin 0.7s linear infinite; }
     @keyframes ep-spin { to { transform: rotate(360deg); } }
-    ${P} .ep-liberr { margin: 0 0 6px; color: var(--ep-err); font-size: 10.5px; line-height: 15px; }
-    ${P} .ep-wrap { white-space: normal; line-height: 15px; font-size: 10.5px; margin-bottom: 6px; }
+    ${P} .ep-liberr { margin: 0 0 6px; color: var(--ep-err); font-size: 12px; line-height: 1.45; }
+    ${P} .ep-wrap { white-space: normal; line-height: 1.45; font-size: 12px; margin-bottom: 6px; }
     ${P} .ep-liblist { display: flex; flex-direction: column; gap: 2px; }
     ${P} .ep-lib { display: flex; align-items: center; gap: 8px; padding: 4px 0 4px 2px; border-radius: 5px; }
     ${P} .ep-libic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: var(--ep-field); color: var(--ep-muted); }
     ${P} .ep-libic svg { width: 12px; height: 12px; }
     ${P} .ep-libt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
     ${P} .ep-libt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    ${P} .ep-libt span { color: var(--ep-muted); font-size: 10.5px; line-height: 14px; }
+    ${P} .ep-libt span { color: var(--ep-muted); font-size: 11px; line-height: 1.45; }
     ${P} .ep-libt .ep-libnote { color: var(--ep-warn); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     ${P} .ep-pop { position: absolute; left: 8px; right: 8px; z-index: 2; max-height: 260px; overflow: auto; padding: 6px; border-radius: 8px; background: var(--ep-pop);
       box-shadow: 0 0 0 0.5px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.3); }
     ${P} .ep-pg + .ep-pg { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ep-line); }
-    ${P} .ep-pgh { padding: 2px 4px 4px; color: var(--ep-muted); font-size: 10.5px; font-weight: 600; }
+    ${P} .ep-pgh { padding: 4px 4px 5px; color: var(--ep-muted); font-size: 11px; font-weight: 600; }
     ${P} .ep-swr { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; height: 24px; padding: 0 6px; border-radius: 4px; cursor: pointer !important; }
     ${P} .ep-swr:hover { background: var(--ep-hover); }
     ${P} .ep-swr.on { box-shadow: inset 0 0 0 1px #0d99ff; }
     ${P} .ep-swr i { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(127,127,127,0.35); }
     ${P} .ep-swr span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ep-text); }
-    ${P} .ep-swr em { color: var(--ep-faint); font-style: normal; font-size: 10.5px; }
+    ${P} .ep-swr em { color: var(--ep-faint); font-style: normal; font-size: 11px; }
     ${P} .ep-chips { display: flex; flex-wrap: wrap; gap: 4px; }
     ${P} .ep-sp { all: unset; display: inline-flex; align-items: baseline; gap: 5px; height: 22px; padding: 0 7px; border-radius: 4px; background: var(--ep-field); cursor: pointer !important; }
     ${P} .ep-sp:hover { box-shadow: inset 0 0 0 1px #0d99ff; }
     ${P} .ep-sp b { color: var(--ep-text); font-weight: 600; line-height: 22px; }
-    ${P} .ep-sp span { color: var(--ep-faint); font-size: 10.5px; }
+    ${P} .ep-sp span { color: var(--ep-faint); font-size: 11px; }
     ${P} .ep-ts select { padding-left: 2px; }
     ${P} .ep-ctx { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: var(--ep-comp); font-size: 11px; }
     ${P} .ep-ctx svg { width: 12px; height: 12px; flex: none; }
     ${P} .ep-title b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-    ${P} .ep-meta { display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 0 0 23px; }
+    ${P} .ep-meta { display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 0 0 23px; }
     ${P} .ep-sub { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ep-muted);
-      font: 10px/16px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    ${P} .ep-chip { flex: none; max-width: 136px; height: 18px; padding: 0 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis;
-      white-space: nowrap; background: var(--ep-field); color: var(--ep-muted); font-size: 10px; line-height: 18px; font-weight: 500; transition: background 0.2s, color 0.2s; }
+      font: 11px/18px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    ${P} .ep-chip { flex: none; max-width: 136px; height: 20px; padding: 0 7px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; background: var(--ep-field); color: var(--ep-muted); font-size: 11px; line-height: 20px; font-weight: 500; transition: background 0.2s, color 0.2s; }
     ${P} .ep-chip[hidden] { display: none; }
     ${P} .ep-chip[data-s="live"] { color: var(--ep-muted); }
     ${P} .ep-chip[data-s="live"]::before { content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 5px 1px 0; border-radius: 50%; background: #14ae5c; }
@@ -2624,7 +2639,7 @@ function injectStyles(): void {
     ${P} .ep-ic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--ep-muted); }
     ${P} [data-scrub], ${P} [data-scrub] * { cursor: ew-resize !important; user-select: none; }
     ${P} .ep-f:hover .ep-ic { color: var(--ep-text2); }
-    ${P} .ep-t { font: 500 10.5px/1 ${FONT}; }
+    ${P} .ep-t { font: 500 11px/1 ${FONT}; }
     ${P} .ep-ic:has(.ep-t) { width: 20px; padding-left: 2px; }
     ${P} .ep-ic:empty { width: 8px; }
     ${P} .ep-f input { flex: 1; min-width: 0; height: 24px; padding: 0 6px 0 0; color: var(--ep-text); font-variant-numeric: tabular-nums;
@@ -2632,7 +2647,7 @@ function injectStyles(): void {
     ${P} .ep-f input::placeholder { color: var(--ep-faint); }
     ${P} .ep-f input::selection { background: rgba(13,153,255,0.55); }
     ${P} .ep-f input.bad { color: var(--ep-err); }
-    ${P} .ep-f em { flex: none; padding: 0; color: var(--ep-faint); font-style: normal; font-size: 10.5px; }
+    ${P} .ep-f em { flex: none; padding: 0; color: var(--ep-faint); font-style: normal; font-size: 11px; }
     ${P} select.ep-mode { flex: none; width: 16px; height: 24px; line-height: 24px; border-radius: 0 5px 5px 0; color: transparent; text-indent: 40px; overflow: hidden;
       background: ${chevron} no-repeat center; cursor: default !important; }
     ${P} select.ep-mode:hover, ${P} select.ep-mode:focus { background-color: var(--ep-line); }
@@ -2693,12 +2708,12 @@ function injectStyles(): void {
       color: var(--ep-text); font-weight: 500; transition: background 0.1s; }
     ${P} .ep-wide:hover { background: var(--ep-line); }
     ${P} .ep-wide span { flex: 1; }
-    ${P} .ep-wide kbd { font: 500 10px/16px ${FONT}; color: var(--ep-faint); padding: 0 4px; border-radius: 3px; background: var(--ep-bg); }
+    ${P} .ep-wide kbd { font: 500 11px/18px ${FONT}; color: var(--ep-faint); padding: 0 4px; border-radius: 3px; background: var(--ep-bg); }
     ${P} .ep-tg.on { background: var(--ep-field); color: var(--ep-text); box-shadow: inset 0 0 0 1px #0d99ff; }
 
     ${P} footer { padding: 10px 8px 12px 12px; }
     ${P} .ep-status:empty { display: none; }
-    ${P} .ep-status { min-height: 16px; margin: 0 0 8px; color: var(--ep-muted); font-size: 10.5px; line-height: 15px; }
+    ${P} .ep-status { min-height: 18px; margin: 0 0 8px; color: var(--ep-muted); font-size: 12px; line-height: 1.45; }
     ${P} .ep-status[data-s="saved"] { color: var(--ep-ok); }
     ${P} .ep-status[data-s="preview"] { color: var(--ep-warn); }
     ${P} .ep-status[data-s="error"] { color: var(--ep-err); }
@@ -2720,8 +2735,14 @@ function injectStyles(): void {
     ${P} .ep-sec { padding: 8px 10px 14px 16px; border-bottom: 1px solid var(--ep-line); }
     ${P} .ep-sh { height: 34px; font-size: 12px; font-weight: 600; color: var(--ep-text); }
     ${P} .ep-row { gap: 6px 8px; margin-bottom: 6px; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 30px; }
-    ${P} :is(.ep-sub, .ep-chip, .ep-note, .ep-hint span, .ep-status, .ep-count, .ep-ic, .ep-f em) { font-size: 11px; font-weight: 500; }
-    ${P} .ep-hint { font-weight: 500; }
+    /* Type scale: nothing below 11px anywhere. Body and prose 12px, small labels and chips 11px, headers 12px/600. */
+    ${P} :is(.ep-sub, .ep-chip, .ep-count, .ep-ic, .ep-f em, .ep-cmeta, .ep-cgh, .ep-pgh, .ep-swr em, .ep-sp span,
+      .ep-libt span, .ep-badge, .ep-t, .ep-cv select, .ep-vchip, .ep-libcomp, .ep-k) { font-size: 11px; font-weight: 500; }
+    ${P} :is(.ep-note, .ep-hint, .ep-hint span, .ep-status, .ep-wrap, .ep-liberr, .ep-target, .ep-sh span) { font-size: 12px; font-weight: 500; }
+    ${P} :is(.ep-note, .ep-hint, .ep-status, .ep-wrap, .ep-liberr, .ep-libt span, .ep-cmeta) { line-height: 1.45; }
+    [${ATTR}="intro"] :is(.ep-keys, .ep-more, kbd, span, li) { font-size: 12px; line-height: 1.45; }
+    [${ATTR}="intro"] kbd { font-size: 11px; line-height: 18px; }
+    [${ATTR}="intro"] .ep-k { font-size: 11px; }
     /* Wells: 30px, 8px radius, borderless; focus = 1px inset tint. */
     ${P} :is(.ep-f, .ep-seg, .ep-al, .ep-wide, .ep-target, .ep-sp) { background: var(--ep-field); box-shadow: none; border: none; border-radius: 8px; }
     ${P} .ep-f { height: 30px; padding-left: 10px; }

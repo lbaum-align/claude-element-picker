@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loomwork — one place for every team to build</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='13' fill='none' stroke='%236956a8' stroke-width='2'/%3E%3Cpath d='M7 19V9M14 19V9M21 19V9M4 12h20M4 16h20' stroke='%236956a8' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* ---------------------------------------------------------------------------
+   Loomwork — a fictional brand used as a local test fixture for the element
+   picker. Every name, logo, quote and line of copy on this page is invented.
+
+   Typefaces are free/OFL substitutes, self-hosted in demo/fonts/, chosen to
+   stand in for the commercial faces used by the reference layout this page
+   was measured against:
+     "Loom Sans"   = Plus Jakarta Sans  (substitute for Roobert)
+     "Loom Serif"  = Playfair Display   (substitute for Reckless Neue)
+     "Loom Mono"   = JetBrains Mono     (substitute for Roobert Mono)
+   Licences sit next to the files: demo/fonts/OFL-*.txt. No network loads.
+
+   All illustration on this page is drawn here, from scratch, in SVG.
+--------------------------------------------------------------------------- */
+
+@font-face{font-family:"Loom Sans";src:url("fonts/PlusJakartaSans-Variable.woff2") format("woff2-variations");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Loom Serif";src:url("fonts/PlayfairDisplay-Variable.woff2") format("woff2-variations");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Loom Mono";src:url("fonts/JetBrainsMono-Variable.woff2") format("woff2-variations");font-weight:100 800;font-style:normal;font-display:swap}
+
+:root{
+  /* Neutrals */
+  --cream:#fcf9f5; --cream100:#f8f4f0; --cream200:#f3efea; --cream300:#ede9e3;
+  --cream400:#e4e0d9; --cream500:#dcd7d0; --darkest:#1e1c22;
+
+  /* Hue scales */
+  --purple:#8d75e6; --purple50:#f3ecf7; --purple100:#eadff8; --purple200:#d7c4fa;
+  --purple300:#c2aafa; --purple400:#a990f5; --purple500:#8d75e6; --purple600:#7f69ce;
+  --purple700:#6956a8; --purple800:#4d3e78; --purple900:#32274b;
+  --green:#25a871; --green50:#e9f3e7; --green100:#d6edd9; --green200:#b0e0bd;
+  --green500:#25a871; --green700:#1f7a57; --green800:#195642;
+  --orange:#f47e3f; --orange50:#feede0; --orange100:#ffe0cc; --orange200:#ffc8a3;
+  --orange500:#f47e3f; --orange700:#b74d1a; --orange800:#803218;
+  --pink:#e269a4; --pink50:#feebee; --pink100:#ffdce8; --pink200:#ffbfdb;
+  --pink500:#e269a4; --pink700:#a54b7a; --pink800:#763359;
+  --yellow:#e49307; --yellow50:#feefdf; --yellow100:#ffe5ca; --yellow200:#ffd29f;
+  --yellow500:#e49307; --yellow700:#a96c14; --yellow800:#7a4d16;
+  --blue:#4e8fd0; --blue50:#eceff6; --blue100:#dce5f7; --blue200:#bbd2f8;
+  --blue500:#4e8fd0; --blue700:#3c699b; --blue800:#2e4c73;
+  --lime:#99b22a; --lime100:#ebedcb; --lime700:#718424; --lime800:#52601e;
+
+  /* Roles. Text steps are picked for WCAG AA on cream, which is darker than
+     the measured reference: the reference's own body purple (#8d75e6, 3.44:1)
+     and its white-on-#8d75e6 filled button (2.7:1) both fail AA. */
+  --ink:#4d3e78;          /* body text  8.79:1 on cream */
+  --ink-display:#6956a8;  /* headings   5.72:1 on cream */
+  --ink-soft:#6956a8;
+  --hairline:rgba(109,86,168,.22);
+
+  --gutter:40px;
+  --content:1360px;
+  --header-h:68px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--cream)}
+body{
+  margin:0; background:var(--cream); color:var(--ink);
+  font-family:"Loom Sans",-apple-system,system-ui,Arial,sans-serif;
+  font-size:16px; line-height:18.4px; font-weight:400;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+h1,h2,h3,h4,p,figure,figcaption,blockquote,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--purple700);outline-offset:2px;border-radius:4px}
+
+.u-mono{font-family:"Loom Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.u-serif{font-family:"Loom Serif",Georgia,"Times New Roman",serif}
+.shell{max-width:calc(var(--content) + 2 * var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+
+/* ======================================================= header =========== */
+.site-header{
+  position:sticky; top:0; z-index:1000; height:var(--header-h);
+  display:flex; align-items:center; padding:0 var(--gutter);
+  background:rgba(252,249,245,.82); backdrop-filter:saturate(1.4) blur(14px);
+  transition:box-shadow .25s var(--ease), background .25s var(--ease);
+}
+.site-header--stuck{background:rgba(252,249,245,.94);box-shadow:0 1px 0 var(--hairline)}
+.site-header__logo{display:flex;align-items:center;gap:8px;height:28px;color:var(--ink-display)}
+.site-header__wordmark{font-size:21px;font-weight:600;letter-spacing:-.5px;line-height:1}
+.site-header__nav{display:flex;align-items:center;margin-left:14px}
+.site-header__actions{display:flex;align-items:center;margin-left:auto}
+
+.nav-item{position:relative}
+.nav-item__link{
+  display:flex;align-items:center;gap:6px;height:32px;padding:8px 12px;
+  border-radius:50px;font-size:14px;font-weight:600;line-height:16.1px;
+  color:var(--ink-display);transition:background .18s var(--ease),color .18s var(--ease);
+}
+.nav-item__link:hover,.nav-item--open > .nav-item__link{background:var(--purple100);color:var(--purple800)}
+.nav-item__caret{width:9px;height:8px;flex:none;transition:transform .22s var(--ease)}
+.nav-item--open .nav-item__caret{transform:rotate(180deg)}
+
+.dropdown{
+  position:absolute;top:calc(100% + 10px);left:0;width:560px;
+  background:var(--cream);border:1px solid var(--hairline);border-radius:18px;
+  box-shadow:0 2px 2px rgba(50,39,75,.04),0 18px 44px rgba(50,39,75,.12);
+  padding:14px;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.985);
+  transition:opacity .22s var(--ease),transform .22s var(--ease),visibility .22s;
+}
+.nav-item:hover .dropdown,.nav-item:focus-within .dropdown,.nav-item--open .dropdown{
+  opacity:1;visibility:visible;transform:none;
+}
+.nav-item:hover .dropdown::before{content:"";position:absolute;inset:-12px 0 100% 0}
+.dropdown__grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.dropdown__link{display:block;padding:11px 12px;border-radius:12px;transition:background .16s var(--ease)}
+.dropdown__link:hover{background:var(--purple50)}
+.dropdown__link-title{display:block;font-size:14px;font-weight:600;line-height:20px;color:var(--purple800)}
+.dropdown__link-note{display:block;margin-top:2px;font-size:13px;line-height:18px;color:var(--ink-soft)}
+.dropdown--solutions{width:460px;left:auto}
+.dropdown--discover{width:460px}
+
+.cta{
+  display:flex;align-items:center;height:32px;padding:8px 14px;border-radius:50px;
+  font-size:14px;font-weight:600;line-height:16.1px;color:var(--ink-display);
+  transition:background .18s var(--ease);
+}
+.cta:hover{background:var(--purple100)}
+.cta--filled{
+  height:35px;margin-left:12px;padding:10px 20px;border-radius:990px;
+  background:var(--purple700);color:#fff;
+  font-family:"Loom Mono",ui-monospace,Menlo,monospace;
+  font-size:13px;font-weight:700;line-height:14.95px;text-transform:uppercase;letter-spacing:.2px;
+  transition:background .18s var(--ease),transform .18s var(--ease);
+}
+.cta--filled:hover{background:var(--purple800);transform:translateY(-1px)}
+.icon-button{
+  width:38px;height:38px;margin-left:8px;border-radius:990px;background:var(--purple100);
+  display:flex;align-items:center;justify-content:center;color:var(--purple800);
+  transition:background .18s var(--ease);
+}
+.icon-button:hover{background:var(--purple200)}
+
+/* ======================================================= buttons ========== */
+.pill{
+  display:inline-flex;align-items:center;justify-content:center;height:36px;
+  padding:0 18.2px;border-radius:9990px;
+  font-family:"Loom Mono",ui-monospace,Menlo,monospace;
+  font-size:13px;font-weight:700;line-height:13px;text-transform:uppercase;letter-spacing:.2px;
+  transition:background .2s var(--ease),transform .2s var(--ease),border-color .2s var(--ease);
+}
+.pill--filled{background:var(--purple700);color:#fff}
+.pill--filled:hover{background:var(--purple800);transform:translateY(-1px)}
+.pill--frosted{background:rgba(252,249,245,.65);color:var(--purple800);border:1px solid var(--hairline)}
+.pill--frosted:hover{background:#fff;border-color:var(--purple300);transform:translateY(-1px)}
+.pill--outline{background:transparent;color:var(--orange700);border:1px solid var(--orange200)}
+.pill--outline:hover{background:var(--orange50);border-color:var(--orange500);transform:translateY(-1px)}
+.pill--outline-purple{background:transparent;color:var(--purple800);border:1px solid var(--purple200)}
+.pill--outline-purple:hover{background:var(--purple50);border-color:var(--purple400);transform:translateY(-1px)}
+
+/* ======================================================= hero ============= */
+.hero{position:relative;padding:46.5px 0 55px;overflow:hidden}
+.hero__top{position:relative;padding:0 var(--gutter)}
+.hero__badge{
+  display:flex;align-items:center;gap:7px;width:max-content;height:30px;
+  margin:0 auto;padding:0 12px;border-radius:28px;
+  background:rgba(252,249,245,.55);border:1px solid var(--purple200);
+  font-family:"Loom Mono",ui-monospace,Menlo,monospace;
+  font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--purple800);
+  transition:border-color .2s var(--ease),background .2s var(--ease);
+}
+.hero__badge:hover{background:#fff;border-color:var(--purple400)}
+.hero__badge-rule{width:118px;height:1px;background:var(--purple200)}
+.hero__title {
+  max-width: 960px;
+  margin: 36px auto 0;
+  text-align: center;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 67.2px;
+  letter-spacing: -1.92px;
+  color: var(--ink-display);
+}
+.hero__byline{
+  max-width:802px;margin:30px auto 0;text-align:center;
+  font-family:"Loom Serif",Georgia,serif;
+  font-size:24px;font-weight:400;line-height:31.2px;color:var(--ink);
+}
+.hero__actions{
+  display:grid;grid-template-columns:140px 140px;gap:8px;
+  width:max-content;margin:51px auto 0;
+}
+.hero__actions .pill{width:140px}
+
+.marquee{margin-top:40px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee__track{display:flex;align-items:center;gap:56px;width:max-content;animation:marquee-drift 39.925s linear infinite}
+.marquee__item{
+  flex:none;font-size:22px;font-weight:700;letter-spacing:-.4px;line-height:30px;
+  color:var(--purple700);white-space:nowrap;
+}
+.marquee__item--serif{font-family:"Loom Serif",Georgia,serif;font-weight:400;font-size:23px;letter-spacing:0}
+.marquee__item--mono{font-family:"Loom Mono",ui-monospace,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:-.2px}
+.marquee__item--wide{letter-spacing:2.5px;font-weight:500;font-size:17px;text-transform:uppercase}
+@keyframes marquee-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+/* hero visual well — original artwork */
+.hero__well{margin-top:96px;padding:0 var(--gutter);position:relative}
+.hero__well-frame{
+  max-width:var(--content);margin:0 auto;height:680px;border-radius:20px;
+  background:linear-gradient(180deg,var(--purple300),var(--purple200) 42%,var(--purple100));
+  padding:8px;box-shadow:0 30px 70px -40px rgba(50,39,75,.45);
+  animation:snappy-in .6s var(--ease) both;
+}
+.hero__well-inner{height:100%;border-radius:14px;background:#fff;display:flex;overflow:hidden}
+.hero__rail{width:188px;flex:none;border-right:1px solid var(--cream300);padding:14px 12px;background:var(--cream100)}
+.hero__rail-row{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-radius:7px;font-size:12px;color:var(--ink);opacity:.85}
+.hero__rail-row--on{background:var(--purple50)}
+.hero__rail-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.hero__board{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px}
+.hero__tiles{display:grid;grid-template-columns:270px 270px;gap:10px}
+.hero__tile{
+  display:flex;align-items:center;gap:10px;height:30px;padding:0 12px;
+  border:1px solid var(--cream400);border-radius:8px;background:#fff;
+  font-size:12px;font-weight:500;color:var(--ink);
+}
+.hero__tile span:last-child{margin-left:auto;opacity:.65}
+.hero__prompt{
+  width:600px;max-width:100%;margin-top:14px;border:1px solid var(--cream400);border-radius:12px;
+  background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:22px;
+}
+.hero__prompt-caret{width:1px;height:16px;background:var(--purple600);animation:blink 1.6s steps(2,start) infinite}
+@keyframes blink{to{opacity:0}}
+.hero__prompt-foot{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)}
+.hero__prompt-send{margin-left:auto;width:22px;height:22px;border-radius:990px;background:var(--purple700);color:#fff;display:flex;align-items:center;justify-content:center}
+@keyframes snappy-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ======================================================= build =========== */
+.build{padding:67px 0 0}
+.build__grid{display:grid;grid-template-columns:520px 1fr;gap:72px;align-items:center}
+.build__kicker{
+  font-family:"Loom Mono",ui-monospace,Menlo,monospace;
+  font-size:13px;font-weight:700;line-height:13px;letter-spacing:.65px;
+  text-transform:uppercase;color:var(--purple700);
+}
+.build__title{
+  margin-top:22px;max-width:513px;font-family:"Loom Serif",Georgia,serif;
+  font-size:48px;font-weight:400;line-height:52.8px;letter-spacing:-.96px;color:var(--ink-display);
+}
+.build__body{
+  margin-top:22px;max-width:520px;font-family:"Loom Serif",Georgia,serif;
+  font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.1px;color:var(--ink);
+}
+
+/* ======================================================= pillars ========= */
+.pillars{padding:214px 0 0}
+.pillars__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pillar-card{
+  min-height:547px;border:1px solid;border-radius:14px;padding:24px;
+  display:flex;flex-direction:column;
+  transition:transform .28s var(--ease),box-shadow .28s var(--ease);
+}
+.pillar-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -28px rgba(50,39,75,.4)}
+.pillar-card--purple{border-color:var(--purple200);color:var(--purple800)}
+.pillar-card--orange{border-color:var(--orange200);color:var(--orange800)}
+.pillar-card--green{border-color:var(--green200);color:var(--green800)}
+.pillar-card__art{height:128px;display:flex;align-items:flex-end}
+.pillar-card__title{
+  margin-top:auto;font-size:38px;font-weight:400;line-height:39.9px;letter-spacing:-.76px;
+}
+.pillar-card--purple .pillar-card__title{color:var(--purple700)}
+.pillar-card--orange .pillar-card__title{color:var(--orange700)}
+.pillar-card--green .pillar-card__title{color:var(--green700)}
+.pillar-card__list{margin-top:24px;font-family:"Loom Mono",ui-monospace,Menlo,monospace;font-size:13px;font-weight:500;line-height:19.6px}
+.pillar-card__list li{padding:14px 0;border-top:1px solid currentColor;opacity:.92}
+.pillar-card--purple .pillar-card__list li{border-color:var(--purple200)}
+.pillar-card--orange .pillar-card__list li{border-color:var(--orange200)}
+.pillar-card--green .pillar-card__list li{border-color:var(--green200)}
+.pillars__cta{display:flex;justify-content:center;margin-top:55px}
+
+/* ======================================================= band ============ */
+.band{padding:156px 0 0}
+.band__panel{
+  max-width:var(--content);margin:0 auto;border-radius:24px;background:var(--purple100);
+  padding:50px 48px 0;position:relative;overflow:hidden;min-height:680px;
+  display:grid;grid-template-columns:554px 1fr;gap:40px;
+}
+.band__title{font-size:56px;font-weight:400;line-height:58.8px;letter-spacing:-1.68px;color:var(--purple800)}
+.band__lead{margin-top:24px;max-width:554px;font-size:20px;font-weight:500;line-height:29px;color:var(--purple800)}
+.band__items{display:grid;grid-template-columns:257px 257px;gap:84px 40px;align-content:start;padding-top:6px}
+.band__item-title{font-family:"Loom Serif",Georgia,serif;font-size:24px;font-weight:700;line-height:26.4px;letter-spacing:-.24px;color:var(--purple800)}
+.band__item-body{margin-top:12px;font-size:16px;font-weight:500;line-height:24px;color:var(--purple800)}
+.band__garden{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.band__garden svg{width:100%;height:auto}
+
+/* ======================================================= quotes ========== */
+.quotes{padding:24px 0 0}
+.quotes__grid{display:grid;grid-template-columns:443px 1fr;gap:24px}
+.quote-card{
+  border-radius:14px;padding:24px;display:flex;flex-direction:column;min-height:447px;
+  transition:transform .28s var(--ease);
+}
+.quote-card:hover{transform:translateY(-3px)}
+.quote-card--mint{background:var(--green50);color:var(--green800)}
+.quote-card--peach{background:var(--orange100);color:var(--orange800)}
+.quote-card__mark{
+  width:48px;height:48px;border-radius:8px;background:var(--cream);
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Loom Serif",Georgia,serif;font-size:26px;line-height:1;font-weight:700;
+}
+.quote-card__quote{
+  margin-top:24px;font-family:"Loom Serif",Georgia,serif;font-weight:400;
+  font-size:32px;line-height:38.4px;letter-spacing:-.48px;
+}
+.quote-card--peach .quote-card__quote{font-size:42px;line-height:50.4px;letter-spacing:-1.26px}
+.quote-card__meta{display:flex;flex-direction:column;margin-top:24px;font-size:16px;font-weight:500;line-height:22.4px}
+.quote-card__role{opacity:.78}
+.quote-card__foot{margin-top:auto;padding-top:18px;border-top:1px solid currentColor;display:flex;justify-content:flex-end}
+.quote-card--mint .quote-card__foot{border-color:var(--green200)}
+.quote-card--peach .quote-card__foot{border-color:var(--orange200)}
+.quote-card__logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:-.3px}
+
+/* ======================================================= solutions ======= */
+.solutions{padding:156px 0}
+.solutions__intro{display:flex;flex-direction:column;align-items:center;text-align:center}
+.solutions__title{
+  margin-top:40px;max-width:980px;font-family:"Loom Serif",Georgia,serif;
+  font-size:48px;font-weight:400;line-height:55.2px;letter-spacing:-1.44px;color:var(--ink-display);
+}
+.solutions__blurb{
+  margin-top:18px;max-width:520px;font-family:"Loom Serif",Georgia,serif;
+  font-size:20px;font-weight:400;line-height:28px;color:var(--ink);
+}
+.solutions__cta{margin-top:26px}
+.solutions__cards{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:55px}
+.solution-card{
+  min-height:299px;border:1px solid;border-radius:14px;padding:16px;
+  display:flex;flex-direction:column;
+  transition:transform .28s var(--ease),box-shadow .28s var(--ease);
+}
+.solution-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px -26px rgba(50,39,75,.4)}
+.solution-card__title{margin-top:14px;font-size:32px;font-weight:400;line-height:33.6px;letter-spacing:-.64px}
+.solution-card__link{
+  margin-top:auto;font-family:"Loom Mono",ui-monospace,Menlo,monospace;
+  font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  display:flex;align-items:center;gap:6px;
+}
+.solution-card--green{border-color:var(--green200);color:var(--green800)}
+.solution-card--green .solution-card__title{color:var(--green700)}
+.solution-card--purple{border-color:var(--purple200);color:var(--purple800)}
+.solution-card--purple .solution-card__title{color:var(--purple700)}
+.solution-card--blue{border-color:var(--blue200);color:var(--blue800)}
+.solution-card--blue .solution-card__title{color:var(--blue700)}
+.solution-card--orange{border-color:var(--orange200);color:var(--orange800)}
+.solution-card--orange .solution-card__title{color:var(--orange700)}
+.solution-card--pink{border-color:var(--pink200);color:var(--pink800)}
+.solution-card--pink .solution-card__title{color:var(--pink700)}
+.solution-card--yellow{border-color:var(--yellow200);color:var(--yellow800)}
+.solution-card--yellow .solution-card__title{color:var(--yellow700)}
+
+/* ======================================================= start =========== */
+.start{padding:30px 0 96px;position:relative;overflow:hidden}
+.start__display{
+  margin:0 auto;text-align:center;font-size:clamp(76px,17.6vw,254px);
+  font-weight:600;line-height:1.18;letter-spacing:-.045em;white-space:nowrap;
+  color:var(--purple200);
+  background-image:repeating-linear-gradient(118deg,var(--purple300) 0 1.5px,var(--purple100) 1.5px 6px);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.start__actions{display:flex;justify-content:center;gap:8px;margin-top:64px}
+
+/* ======================================================= footer ========== */
+/* Generated "field" texture. The host is sized to its parent and clips; the canvas inside is
+   deliberately oversized and offset so the motif bleeds past the host on every side. */
+.field{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.field__canvas{
+  position:absolute;display:block;pointer-events:none;
+  width:113.304%;height:160.606%;left:-6.65203%;top:-30.303%;
+}
+.site-footer{
+  position:relative;overflow:hidden;isolation:isolate;
+  background:var(--cream);border-top:1px solid var(--hairline);
+}
+.site-footer__sections,.site-footer__bar{position:relative;z-index:1;max-width:1440px;margin:0 auto}
+/* Measured: sections padding 50px 40px 30px, five columns in a row, column gap 40px. */
+.site-footer__sections{
+  display:flex;justify-content:space-between;gap:32px 40px;padding:50px var(--gutter) 30px;
+}
+.site-footer__col{display:flex;flex-direction:column}
+.site-footer__toggle{
+  display:flex;align-items:center;gap:10px;height:46px;width:100%;
+  text-align:left;cursor:default;
+}
+.site-footer__head{
+  font-family:"Loom Mono",ui-monospace,Menlo,monospace;
+  font-size:11px;font-weight:600;line-height:12.65px;letter-spacing:.22px;
+  text-transform:uppercase;color:var(--ink);
+}
+.site-footer__caret{display:none;width:9px;height:8px;margin-left:auto;flex:none;transition:transform .22s var(--ease)}
+.site-footer__content{display:flex;flex-direction:column;gap:14px}
+.site-footer__group{display:flex;flex-direction:column;gap:6px}
+.site-footer__group-title,.site-footer__leaf{
+  display:flex;align-items:center;gap:4px;padding:3.5px 0;
+  font-size:14px;line-height:16.8px;color:var(--ink);
+  transition:opacity .16s var(--ease);
+}
+.site-footer__group-title{font-weight:700}
+.site-footer__leaf{font-weight:500}
+.site-footer__group-title:hover,.site-footer__leaf:hover{opacity:.62;text-decoration:underline}
+.site-footer__mark{font-size:11px;line-height:13.2px;opacity:.7}
+/* Measured: bottom bar 100px tall, grid 1fr auto 1fr, padding 20px 40px 40px, gap 16px. */
+.site-footer__bar{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
+  padding:20px var(--gutter) 40px;
+}
+.site-footer__copyright{font-size:14px;font-weight:600;line-height:16.1px;color:var(--ink)}
+.site-footer__ask{
+  display:flex;align-items:center;gap:8px;height:40px;padding:4px 4px 4px 16px;
+  border-radius:990px;background:rgba(109,86,168,.07);color:var(--purple800);
+}
+.site-footer__ask-label{
+  font-family:"Loom Mono",ui-monospace,Menlo,monospace;
+  font-size:11px;font-weight:700;line-height:15.4px;letter-spacing:.22px;text-transform:uppercase;
+}
+.site-footer__ask-list{display:flex;gap:2px}
+.site-footer__ask-link{
+  display:flex;width:32px;height:32px;align-items:center;justify-content:center;
+  border-radius:990px;transition:background .16s var(--ease);
+}
+.site-footer__ask-link:hover{background:rgba(109,86,168,.12)}
+.site-footer__prefs{
+  justify-self:end;padding:3.5px 0;font-size:14px;font-weight:600;line-height:16.1px;color:var(--ink);
+  transition:opacity .16s var(--ease);
+}
+.site-footer__prefs:hover{opacity:.62;text-decoration:underline}
+
+/* ======================================================= responsive ====== */
+@media (max-width:1240px){
+  .band__panel{grid-template-columns:1fr;min-height:0;padding-bottom:280px}
+  .band__items{grid-template-columns:1fr 1fr;gap:40px}
+  .solutions__cards{grid-template-columns:repeat(3,1fr);gap:12px}
+}
+@media (max-width:1080px){
+  :root{--gutter:24px}
+  .nav-item--extra{display:none}
+  .cta--ghost{display:none}
+  .site-header__nav{margin-left:8px}
+  .nav-item__link{padding:8px 10px}
+  .dropdown{width:420px}
+  .dropdown--solutions,.dropdown--discover{width:380px}
+  .hero__title{font-size:clamp(36px,5.6vw,64px);line-height:1.05;letter-spacing:-1.2px}
+  .build__grid{grid-template-columns:1fr;gap:40px}
+  .hero__well-frame{height:520px}
+  .hero__tiles{grid-template-columns:1fr}
+  .pillars__grid{grid-template-columns:1fr;gap:16px}
+  .pillar-card{min-height:0}
+  .quotes__grid{grid-template-columns:1fr}
+  .quote-card{min-height:0}
+  .site-footer__sections{flex-wrap:wrap;gap:24px 32px}
+  .site-footer__col{flex:1 1 180px}
+}
+@media (max-width:760px){
+  .site-header__nav{display:none}
+  .solutions__cards{grid-template-columns:1fr 1fr}
+  .hero__actions{grid-template-columns:1fr;width:100%;max-width:300px}
+  .hero__actions .pill{width:100%}
+  .hero__byline{font-size:19px;line-height:26px}
+  .build__title,.solutions__title{font-size:34px;line-height:38px;letter-spacing:-.6px}
+  .band__panel{padding:32px 24px 220px}
+  .band__title{font-size:36px;line-height:39px;letter-spacing:-1px}
+  .band__items{grid-template-columns:1fr}
+  .quote-card__quote,.quote-card--peach .quote-card__quote{font-size:26px;line-height:32px;letter-spacing:-.3px}
+  .site-footer__sections{flex-direction:column;gap:0;padding:32px var(--gutter) 16px}
+  .site-footer__col{flex:none;border-bottom:1px solid var(--hairline)}
+  .site-footer__toggle{cursor:pointer}
+  .site-footer__caret{display:block}
+  .site-footer__col[data-open="false"] .site-footer__content{display:none}
+  .site-footer__col[data-open="false"] .site-footer__caret{transform:rotate(-90deg)}
+  .site-footer__content{padding-bottom:16px}
+  .site-footer__bar{grid-template-columns:1fr;justify-items:center;text-align:center;gap:18px;padding:24px var(--gutter) 40px}
+  .site-footer__prefs{justify-self:center}
+  .hero__well-frame{height:400px}
+  .hero__rail{display:none}
+  .start__actions{flex-direction:column;align-items:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================================================== header =========== -->
+<header class="site-header" id="site-header">
+  <a class="site-header__logo" href="#top" aria-label="Loomwork home">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+      <circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M7 19V9M14 19V9M21 19V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M4 12h20M4 16h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span class="site-header__wordmark">loomwork</span>
+  </a>
+
+  <nav class="site-header__nav" aria-label="Main">
+    <div class="nav-item">
+      <button class="nav-item__link" type="button" aria-expanded="false">Platform
+        <svg class="nav-item__caret" viewBox="0 0 9 8" aria-hidden="true"><path d="M.8 1.6 4.5 6 8.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="dropdown dropdown--product">
+        <div class="dropdown__grid">
+          <a class="dropdown__link" href="#platform"><span class="dropdown__link-title">Loom Studio</span><span class="dropdown__link-note">Draft, branch and review the work.</span></a>
+          <a class="dropdown__link" href="#platform"><span class="dropdown__link-title">Runways</span><span class="dropdown__link-note">Ship it on a schedule you control.</span></a>
+          <a class="dropdown__link" href="#platform"><span class="dropdown__link-title">Signal Desk</span><span class="dropdown__link-note">Watch everything that is running.</span></a>
+          <a class="dropdown__link" href="#platform"><span class="dropdown__link-title">Guardrails</span><span class="dropdown__link-note">Policy that travels with the build.</span></a>
+          <a class="dropdown__link" href="#platform"><span class="dropdown__link-title">Connector Shelf</span><span class="dropdown__link-note">Four hundred systems, already wired.</span></a>
+          <a class="dropdown__link" href="#platform"><span class="dropdown__link-title">Model Bench</span><span class="dropdown__link-note">Bring the models your policy allows.</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <button class="nav-item__link" type="button" aria-expanded="false">Teams
+        <svg class="nav-item__caret" viewBox="0 0 9 8" aria-hidden="true"><path d="M.8 1.6 4.5 6 8.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="dropdown dropdown--solutions">
+        <div class="dropdown__grid">
+          <a class="dropdown__link" href="#teams"><span class="dropdown__link-title">IT</span><span class="dropdown__link-note">Requests that close themselves.</span></a>
+          <a class="dropdown__link" href="#teams"><span class="dropdown__link-title">Security</span><span class="dropdown__link-note">Response that does not wait.</span></a>
+          <a class="dropdown__link" href="#teams"><span class="dropdown__link-title">Finance</span><span class="dropdown__link-note">Close the month on time.</span></a>
+          <a class="dropdown__link" href="#teams"><span class="dropdown__link-title">People</span><span class="dropdown__link-note">Onboarding without the chasing.</span></a>
+        </div>
+      </div>
+    </div>
+
+    <a class="nav-item__link" href="#customers">Customers</a>
+
+    <div class="nav-item nav-item--extra">
+      <button class="nav-item__link" type="button" aria-expanded="false">Learn
+        <svg class="nav-item__caret" viewBox="0 0 9 8" aria-hidden="true"><path d="M.8 1.6 4.5 6 8.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="dropdown dropdown--discover">
+        <div class="dropdown__grid">
+          <a class="dropdown__link" href="#learn"><span class="dropdown__link-title">Field notes</span><span class="dropdown__link-note">What teams built last quarter.</span></a>
+          <a class="dropdown__link" href="#learn"><span class="dropdown__link-title">Pattern library</span><span class="dropdown__link-note">Starting points worth stealing.</span></a>
+          <a class="dropdown__link" href="#learn"><span class="dropdown__link-title">Builder school</span><span class="dropdown__link-note">Four short lessons, no setup.</span></a>
+          <a class="dropdown__link" href="#learn"><span class="dropdown__link-title">Changelog</span><span class="dropdown__link-note">Every release, in plain words.</span></a>
+        </div>
+      </div>
+    </div>
+
+    <a class="nav-item__link nav-item--extra" href="#pricing">Pricing</a>
+  </nav>
+
+  <div class="site-header__actions">
+    <a class="cta cta--ghost" href="#account">Sign in</a>
+    <a class="cta cta--ghost" href="#account">Start free</a>
+    <a class="cta cta--filled" href="#demo">Book a walkthrough</a>
+    <button class="icon-button" type="button" aria-label="Search">
+      <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12.2 12.2 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ==================================================== hero ============= -->
+<section class="hero">
+  <div class="hero__top">
+    <a class="hero__badge" href="#learn">
+      <span>Watch the series</span>
+      <span class="hero__badge-rule"></span>
+      <svg width="9" height="8" viewBox="0 0 9 8" aria-hidden="true"><path d="M.6 4h7.1M5.1 1.2 7.9 4 5.1 6.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </a>
+
+    <h1 class="hero__title">Everyone can build now.<br>Give them a place to build it.</h1>
+
+    <p class="hero__byline">Apps, agents and automations, in one environment everyone can see.</p>
+
+    <div class="marquee" aria-label="Customers">
+      <div class="marquee__track">
+        <span class="marquee__item">Northvale</span>
+        <span class="marquee__item marquee__item--serif">Kestrel &amp; Co.</span>
+        <span class="marquee__item marquee__item--mono">quanta_labs</span>
+        <span class="marquee__item">Birchwood</span>
+        <span class="marquee__item marquee__item--wide">Meridian</span>
+        <span class="marquee__item marquee__item--serif">Atlas Foundry</span>
+        <span class="marquee__item">Palemoon</span>
+        <span class="marquee__item marquee__item--mono">riverbend</span>
+        <span class="marquee__item marquee__item--wide">Oakcart</span>
+        <span class="marquee__item marquee__item--serif">Solstice</span>
+        <span class="marquee__item" aria-hidden="true">Northvale</span>
+        <span class="marquee__item marquee__item--serif" aria-hidden="true">Kestrel &amp; Co.</span>
+        <span class="marquee__item marquee__item--mono" aria-hidden="true">quanta_labs</span>
+        <span class="marquee__item" aria-hidden="true">Birchwood</span>
+        <span class="marquee__item marquee__item--wide" aria-hidden="true">Meridian</span>
+        <span class="marquee__item marquee__item--serif" aria-hidden="true">Atlas Foundry</span>
+        <span class="marquee__item" aria-hidden="true">Palemoon</span>
+        <span class="marquee__item marquee__item--mono" aria-hidden="true">riverbend</span>
+        <span class="marquee__item marquee__item--wide" aria-hidden="true">Oakcart</span>
+        <span class="marquee__item marquee__item--serif" aria-hidden="true">Solstice</span>
+      </div>
+    </div>
+
+    <div class="hero__actions">
+      <a class="pill pill--filled" href="#demo">Book a demo</a>
+      <a class="pill pill--frosted" href="#account">Start free</a>
+    </div>
+  </div>
+
+  <div class="hero__well">
+    <div class="hero__well-frame">
+      <div class="hero__well-inner">
+        <div class="hero__rail" aria-hidden="true">
+          <div class="hero__rail-row hero__rail-row--on"><span class="hero__rail-dot" style="background:var(--purple400)"></span><span>Draft workspace</span></div>
+          <div class="hero__rail-row"><span class="hero__rail-dot" style="background:var(--green400,#5abe89)"></span><span>Access review</span></div>
+          <div class="hero__rail-row"><span class="hero__rail-dot" style="background:var(--orange500)"></span><span>Vendor intake</span></div>
+          <div class="hero__rail-row"><span class="hero__rail-dot" style="background:var(--blue500)"></span><span>Month-end close</span></div>
+          <div class="hero__rail-row"><span class="hero__rail-dot" style="background:var(--pink500)"></span><span>New starter kit</span></div>
+          <div class="hero__rail-row"><span class="hero__rail-dot" style="background:var(--yellow500)"></span><span>Incident digest</span></div>
+          <div class="hero__rail-row"><span class="hero__rail-dot" style="background:var(--lime)"></span><span>Licence sweep</span></div>
+          <div class="hero__rail-row"><span class="hero__rail-dot" style="background:var(--purple300)"></span><span>Renewal watch</span></div>
+        </div>
+        <div class="hero__board">
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+            <g fill="none" stroke="var(--green500)" stroke-width="1.6">
+              <path d="M22 4c6 5 6 11 0 16-6-5-6-11 0-16ZM22 40c-6-5-6-11 0-16 6 5 6 11 0 16ZM4 22c5-6 11-6 16 0-5 6-11 6-16 0ZM40 22c-5 6-11 6-16 0 5-6 11-6 16 0Z"/>
+            </g>
+          </svg>
+          <div class="hero__tiles">
+            <div class="hero__tile"><span class="hero__rail-dot" style="background:var(--blue500)"></span><span>Ticket queue</span><span>read</span></div>
+            <div class="hero__tile"><span class="hero__rail-dot" style="background:var(--green500)"></span><span>Chat channel</span><span>post</span></div>
+            <div class="hero__tile"><span class="hero__rail-dot" style="background:var(--purple500)"></span><span>Directory</span><span>lookup</span></div>
+            <div class="hero__tile"><span class="hero__rail-dot" style="background:var(--orange500)"></span><span>On-call rota</span><span>page</span></div>
+            <div class="hero__tile"><span class="hero__rail-dot" style="background:var(--pink500)"></span><span>Asset list</span><span>match</span></div>
+            <div class="hero__tile"><span class="hero__rail-dot" style="background:var(--yellow500)"></span><span>Approvals</span><span>wait</span></div>
+          </div>
+          <div class="hero__prompt">
+            <div class="hero__prompt-caret"></div>
+            <div class="hero__prompt-foot">
+              <span>+</span><span>Describe what should happen</span>
+              <span class="hero__prompt-send" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 11 11"><path d="M5.5 9V2M2.5 5 5.5 2l3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================== build ============ -->
+<section class="build" id="platform">
+  <div class="shell build__grid">
+    <div>
+      <p class="build__kicker">Let them build it</p>
+      <h2 class="build__title">Build software shaped like your business.</h2>
+      <p class="build__body">Give people room to make the agents, apps and small automations they keep wishing for — and a safe place to put them to work. From first sketch to software you can depend on, it is one environment, not six.</p>
+    </div>
+    <div aria-hidden="true">
+      <!-- Original artwork: a cluster of framed "modules" joined by cabling. -->
+      <svg viewBox="0 0 640 330" width="640" height="330" style="width:100%;height:auto" role="presentation">
+        <defs>
+          <g id="lw-rosette">
+            <circle r="26" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <circle r="17" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <circle r="8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M0-26V26M-26 0H26M-18-18 18 18M-18 18 18-18" stroke="currentColor" stroke-width="1.2"/>
+          </g>
+        </defs>
+        <g fill="none" stroke="var(--purple500)" stroke-width="1.4" stroke-dasharray="1 6" stroke-linecap="round">
+          <path d="M96 196c0 54 44 72 96 72s96-28 96-78"/>
+          <path d="M288 190c0 58 46 78 100 78s100-30 100-82"/>
+          <path d="M190 168c0 70 56 92 122 92"/>
+        </g>
+        <g>
+          <g transform="translate(40,96)">
+            <rect x="0" y="0" width="112" height="98" rx="14" fill="var(--cream)" stroke="var(--purple500)" stroke-width="1.6"/>
+            <g transform="translate(56,49)" color="var(--yellow500)"><use href="#lw-rosette"/></g>
+            <path d="M56 0v-12" stroke="var(--purple500)" stroke-width="1.6"/><circle cx="56" cy="-16" r="4" fill="none" stroke="var(--purple500)" stroke-width="1.6"/>
+          </g>
+          <g transform="translate(148,52)">
+            <rect x="0" y="0" width="112" height="98" rx="14" fill="var(--cream)" stroke="var(--green500)" stroke-width="1.6"/>
+            <g transform="translate(56,49)" color="var(--green500)"><use href="#lw-rosette"/></g>
+            <path d="M56 0v-14" stroke="var(--green500)" stroke-width="1.6"/><circle cx="56" cy="-18" r="4" fill="none" stroke="var(--green500)" stroke-width="1.6"/>
+          </g>
+          <g transform="translate(252,16)">
+            <rect x="0" y="0" width="112" height="98" rx="14" fill="var(--cream)" stroke="var(--purple500)" stroke-width="1.6"/>
+            <g transform="translate(56,49)" color="var(--pink500)"><use href="#lw-rosette"/></g>
+            <path d="M56 0v-10" stroke="var(--purple500)" stroke-width="1.6"/><circle cx="56" cy="-14" r="4" fill="none" stroke="var(--purple500)" stroke-width="1.6"/>
+          </g>
+          <g transform="translate(238,124)">
+            <rect x="0" y="0" width="112" height="98" rx="14" fill="var(--cream)" stroke="var(--green500)" stroke-width="1.6"/>
+            <g transform="translate(56,49)" color="var(--green500)"><use href="#lw-rosette"/></g>
+          </g>
+          <g transform="translate(386,58)">
+            <rect x="0" y="0" width="112" height="98" rx="14" fill="var(--cream)" stroke="var(--purple500)" stroke-width="1.6"/>
+            <g transform="translate(56,49)" color="var(--orange500)"><use href="#lw-rosette"/></g>
+            <path d="M56 0v-14" stroke="var(--purple500)" stroke-width="1.6"/><path d="M48-20h16" stroke="var(--purple500)" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(492,96)">
+            <rect x="0" y="0" width="112" height="98" rx="14" fill="var(--cream)" stroke="var(--purple500)" stroke-width="1.6"/>
+            <g transform="translate(56,49)" color="var(--pink500)"><use href="#lw-rosette"/></g>
+            <path d="M56 0v-12" stroke="var(--purple500)" stroke-width="1.6"/><path d="M50-18l6-8 6 8Z" fill="none" stroke="var(--purple500)" stroke-width="1.6"/>
+          </g>
+        </g>
+        <g fill="var(--purple400)">
+          <circle cx="96" cy="268" r="4"/><circle cx="192" cy="282" r="4"/><circle cx="288" cy="268" r="4"/>
+          <circle cx="388" cy="282" r="4"/><circle cx="488" cy="268" r="4"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================== pillars ========== -->
+<section class="pillars">
+  <div class="shell">
+    <div class="pillars__grid">
+      <article class="pillar-card pillar-card--purple">
+        <div class="pillar-card__art" aria-hidden="true">
+          <svg width="82" height="128" viewBox="0 0 82 128" role="presentation">
+            <rect x="9" y="18" width="64" height="100" rx="8" fill="none" stroke="var(--purple500)" stroke-width="1.6"/>
+            <rect x="17" y="28" width="48" height="80" rx="5" fill="none" stroke="var(--purple400)" stroke-width="1.2"/>
+            <rect x="29" y="8" width="24" height="16" rx="5" fill="var(--cream)" stroke="var(--purple500)" stroke-width="1.6"/>
+            <g stroke="var(--purple400)" stroke-width="1.2" fill="none">
+              <path d="M25 44h32M25 56h32M25 68h22M25 80h32M25 92h18"/>
+              <path d="M41 34v70M33 34v70M49 34v70" opacity=".5"/>
+            </g>
+          </svg>
+        </div>
+        <h3 class="pillar-card__title">Draft</h3>
+        <ul class="pillar-card__list">
+          <li>Prompt-shaped first version</li>
+          <li>Personal and team workspaces</li>
+          <li>Four hundred ready connectors</li>
+          <li>Branch, review, roll back</li>
+          <li>Preview against real data, safely</li>
+        </ul>
+      </article>
+
+      <article class="pillar-card pillar-card--orange">
+        <div class="pillar-card__art" aria-hidden="true">
+          <svg width="96" height="128" viewBox="0 0 96 128" role="presentation">
+            <ellipse cx="48" cy="112" rx="26" ry="6" fill="none" stroke="var(--orange500)" stroke-width="1.6"/>
+            <path d="M34 112c0-10-6-14-6-24s8-14 20-14 20 4 20 14-6 14-6 24" fill="none" stroke="var(--orange500)" stroke-width="1.6"/>
+            <circle cx="48" cy="52" r="30" fill="var(--cream)" stroke="var(--orange500)" stroke-width="1.6"/>
+            <circle cx="48" cy="52" r="21" fill="none" stroke="var(--orange400,#fd975d)" stroke-width="1.2"/>
+            <circle cx="48" cy="52" r="11" fill="none" stroke="var(--orange400,#fd975d)" stroke-width="1.2"/>
+            <g stroke="var(--orange400,#fd975d)" stroke-width="1.2">
+              <path d="M48 22v60M18 52h60M27 31l42 42M69 31 27 73"/>
+            </g>
+            <path d="M48 22V8" stroke="var(--orange500)" stroke-width="1.6"/>
+            <circle cx="48" cy="5" r="4" fill="none" stroke="var(--orange500)" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <h3 class="pillar-card__title">Ship</h3>
+        <ul class="pillar-card__list">
+          <li>Private, metered connectivity</li>
+          <li>Runtime built for long jobs</li>
+          <li>Approvals wired into the path</li>
+          <li>Secrets that never leave the vault</li>
+          <li>Regions you choose, not inherit</li>
+        </ul>
+      </article>
+
+      <article class="pillar-card pillar-card--green">
+        <div class="pillar-card__art" aria-hidden="true">
+          <svg width="124" height="128" viewBox="0 0 124 128" role="presentation">
+            <g fill="none" stroke="var(--green500)" stroke-width="1.6">
+              <circle cx="62" cy="64" r="40"/>
+              <ellipse cx="62" cy="64" rx="18" ry="40"/>
+              <ellipse cx="62" cy="64" rx="34" ry="40"/>
+              <path d="M22 64h80"/>
+            </g>
+            <g fill="none" stroke="var(--green400,#5abe89)" stroke-width="1.2">
+              <path d="M34 40h56M34 88h56"/>
+              <circle cx="62" cy="64" r="7"/>
+            </g>
+            <path d="M62 24V12" stroke="var(--green500)" stroke-width="1.6"/>
+            <path d="M55 10h14" stroke="var(--green500)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="pillar-card__title">Operate</h3>
+        <ul class="pillar-card__list">
+          <li>One register of everything running</li>
+          <li>Owners, costs and last-run health</li>
+          <li>Drift caught before anyone notices</li>
+          <li>Audit trail you can hand over</li>
+          <li>Retire what nobody uses</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="pillars__cta"><a class="pill pill--outline" href="#platform">Explore the platform</a></div>
+  </div>
+</section>
+
+<!-- ==================================================== band ============= -->
+<section class="band">
+  <div class="shell">
+    <div class="band__panel">
+      <div>
+        <h2 class="band__title">One place the whole company can see</h2>
+        <p class="band__lead">Ideas are the easy part. What is hard is everything after — the review, the handover, the quiet failure at 3am. Loomwork holds all of it in one environment, with the same guardrails for everybody.</p>
+      </div>
+      <div class="band__items">
+        <div>
+          <h3 class="band__item-title">Trust it less, verify it more</h3>
+          <p class="band__item-body">Put models to work without handing them the keys. Every call is scoped, logged and reversible.</p>
+        </div>
+        <div>
+          <h3 class="band__item-title">Visibility that stays central</h3>
+          <p class="band__item-body">More builders should not mean more shadow tools. One register, one owner, one place to look.</p>
+        </div>
+        <div>
+          <h3 class="band__item-title">Software that keeps improving</h3>
+          <p class="band__item-body">Loomwork watches what is running and tells you where it drifted, slowed or started costing more.</p>
+        </div>
+        <div>
+          <h3 class="band__item-title">Any model. Any region. Your code.</h3>
+          <p class="band__item-body">Choose the models, tools and places your policy already allows, and change them later without a rewrite.</p>
+        </div>
+      </div>
+
+      <div class="band__garden" aria-hidden="true">
+        <!-- Original artwork: an abstract bloom border. -->
+        <svg viewBox="0 0 1264 220" preserveAspectRatio="xMidYMax meet" role="presentation">
+          <g fill="none" stroke-width="1.4">
+            <g stroke="var(--purple600)">
+              <circle cx="70" cy="150" r="34"/><circle cx="70" cy="150" r="22"/><circle cx="70" cy="150" r="10"/>
+              <path d="M70 116v68M36 150h68M46 126l48 48M94 126l-48 48"/>
+            </g>
+            <g stroke="var(--green600,#239667)">
+              <circle cx="168" cy="178" r="26"/><circle cx="168" cy="178" r="14"/>
+              <path d="M168 152v52M142 178h52"/>
+            </g>
+            <g stroke="var(--orange600,#e16521)">
+              <circle cx="258" cy="156" r="30"/><circle cx="258" cy="156" r="18"/><circle cx="258" cy="156" r="7"/>
+              <path d="M236 134l44 44M280 134l-44 44"/>
+            </g>
+            <g stroke="var(--pink600,#cb5d94)">
+              <circle cx="352" cy="182" r="22"/><circle cx="352" cy="182" r="11"/>
+              <path d="M352 160v44M330 182h44"/>
+            </g>
+            <g stroke="var(--purple500)">
+              <circle cx="440" cy="162" r="28"/><circle cx="440" cy="162" r="16"/>
+              <path d="M440 134v56M412 162h56M421 143l38 38M459 143l-38 38"/>
+            </g>
+            <g stroke="var(--yellow600,#cd840e)">
+              <circle cx="534" cy="186" r="24"/><circle cx="534" cy="186" r="12"/>
+              <path d="M516 168l36 36M552 168l-36 36"/>
+            </g>
+            <g stroke="var(--green500)">
+              <circle cx="626" cy="158" r="32"/><circle cx="626" cy="158" r="20"/><circle cx="626" cy="158" r="9"/>
+              <path d="M626 126v64M594 158h64"/>
+            </g>
+            <g stroke="var(--orange500)">
+              <circle cx="722" cy="184" r="23"/><circle cx="722" cy="184" r="12"/>
+              <path d="M722 161v46M699 184h46"/>
+            </g>
+            <g stroke="var(--purple600)">
+              <circle cx="812" cy="160" r="29"/><circle cx="812" cy="160" r="17"/>
+              <path d="M791 139l42 42M833 139l-42 42"/>
+            </g>
+            <g stroke="var(--pink500)">
+              <circle cx="904" cy="180" r="25"/><circle cx="904" cy="180" r="13"/>
+              <path d="M904 155v50M879 180h50"/>
+            </g>
+            <g stroke="var(--lime700)">
+              <circle cx="996" cy="162" r="27"/><circle cx="996" cy="162" r="15"/><circle cx="996" cy="162" r="6"/>
+              <path d="M977 143l38 38M1015 143l-38 38"/>
+            </g>
+            <g stroke="var(--green600,#239667)">
+              <circle cx="1086" cy="184" r="22"/><circle cx="1086" cy="184" r="11"/>
+              <path d="M1086 162v44M1064 184h44"/>
+            </g>
+            <g stroke="var(--purple500)">
+              <circle cx="1176" cy="158" r="31"/><circle cx="1176" cy="158" r="19"/><circle cx="1176" cy="158" r="8"/>
+              <path d="M1176 127v62M1145 158h62M1154 136l44 44M1198 136l-44 44"/>
+            </g>
+            <g stroke="var(--orange600,#e16521)">
+              <circle cx="1246" cy="186" r="20"/><circle cx="1246" cy="186" r="10"/>
+              <path d="M1246 166v40"/>
+            </g>
+          </g>
+          <g stroke="var(--purple400)" stroke-width="1.2" fill="none">
+            <path d="M70 184v36M168 204v16M258 186v34M352 204v16M440 190v30M534 210v10M626 190v30M722 207v13M812 189v31M904 205v15M996 189v31M1086 206v14M1176 189v31M1246 206v14"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================== quotes =========== -->
+<section class="quotes" id="customers">
+  <div class="shell">
+    <div class="quotes__grid">
+      <figure class="quote-card quote-card--mint">
+        <div class="quote-card__mark" aria-hidden="true">&ldquo;</div>
+        <blockquote class="quote-card__quote">Loomwork gave us back the Tuesday mornings we used to lose to access requests.</blockquote>
+        <figcaption class="quote-card__meta">
+          <span>Dana Mortimer</span>
+          <span class="quote-card__role">Head of IT, Northvale</span>
+        </figcaption>
+        <div class="quote-card__foot">
+          <span class="quote-card__logo"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 14 9 3l7 11H2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Northvale</span>
+        </div>
+      </figure>
+
+      <figure class="quote-card quote-card--peach">
+        <div class="quote-card__mark" aria-hidden="true">&ldquo;</div>
+        <blockquote class="quote-card__quote">We stopped running experiments and started running software people actually depend on.</blockquote>
+        <figcaption class="quote-card__meta">
+          <span>Priya Okonjo</span>
+          <span class="quote-card__role">Senior Director of Automation, Kestrel &amp; Co.</span>
+        </figcaption>
+        <div class="quote-card__foot">
+          <span class="quote-card__logo"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="currentColor"/></svg>Kestrel</span>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================== solutions ======== -->
+<section class="solutions" id="teams">
+  <div class="shell">
+    <div class="solutions__intro">
+      <div aria-hidden="true">
+        <!-- Original artwork: a postage stamp with an abstract monogram. -->
+        <svg width="123" height="129" viewBox="0 0 123 129" role="presentation">
+          <path d="M14 14h95v101H14z" fill="var(--purple100)" stroke="var(--purple700)" stroke-width="2"/>
+          <g fill="var(--cream)">
+            <circle cx="14" cy="30" r="4"/><circle cx="14" cy="50" r="4"/><circle cx="14" cy="70" r="4"/><circle cx="14" cy="90" r="4"/>
+            <circle cx="109" cy="30" r="4"/><circle cx="109" cy="50" r="4"/><circle cx="109" cy="70" r="4"/><circle cx="109" cy="90" r="4"/>
+            <circle cx="34" cy="14" r="4"/><circle cx="54" cy="14" r="4"/><circle cx="74" cy="14" r="4"/><circle cx="94" cy="14" r="4"/>
+            <circle cx="34" cy="115" r="4"/><circle cx="54" cy="115" r="4"/><circle cx="74" cy="115" r="4"/><circle cx="94" cy="115" r="4"/>
+          </g>
+          <g fill="none" stroke="var(--purple800)" stroke-width="2" stroke-linecap="round">
+            <rect x="26" y="26" width="71" height="77" rx="4"/>
+            <path d="M38 88V42M61 88V42M84 88V42M38 54h46M38 68h46"/>
+          </g>
+          <circle cx="98" cy="108" r="17" fill="none" stroke="var(--purple600)" stroke-width="2"/>
+          <circle cx="98" cy="108" r="10" fill="none" stroke="var(--purple600)" stroke-width="2"/>
+        </svg>
+      </div>
+      <h2 class="solutions__title">One safe place for every team to build</h2>
+      <p class="solutions__blurb">Loomwork lets each team build what it needs. IT and Security keep the whole picture — visibility, policy and the off switch.</p>
+      <div class="solutions__cta"><a class="pill pill--outline-purple" href="#teams">Explore by team</a></div>
+    </div>
+
+    <div class="solutions__cards">
+      <article class="solution-card solution-card--green">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 18h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <h3 class="solution-card__title">IT</h3>
+        <span class="solution-card__link">Learn more <span aria-hidden="true">&rarr;</span></span>
+      </article>
+      <article class="solution-card solution-card--purple">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 17 5v5c0 4-3 6.6-7 8-4-1.4-7-4-7-8V5l7-3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <h3 class="solution-card__title">Security</h3>
+        <span class="solution-card__link">Learn more <span aria-hidden="true">&rarr;</span></span>
+      </article>
+      <article class="solution-card solution-card--blue">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15l4-5 3 3 6-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 class="solution-card__title">Finance</h3>
+        <span class="solution-card__link">Learn more <span aria-hidden="true">&rarr;</span></span>
+      </article>
+      <article class="solution-card solution-card--orange">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 10v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <h3 class="solution-card__title">People</h3>
+        <span class="solution-card__link">Learn more <span aria-hidden="true">&rarr;</span></span>
+      </article>
+      <article class="solution-card solution-card--pink">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <h3 class="solution-card__title">RevOps</h3>
+        <span class="solution-card__link">Learn more <span aria-hidden="true">&rarr;</span></span>
+      </article>
+      <article class="solution-card solution-card--yellow">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l3 3v13H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 9h5M8 13h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <h3 class="solution-card__title">Legal</h3>
+        <span class="solution-card__link">Learn more <span aria-hidden="true">&rarr;</span></span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================== start ============ -->
+<section class="start" id="pricing">
+  <p class="start__display">Start today</p>
+  <div class="start__actions">
+    <a class="pill pill--filled" href="#account">Start free</a>
+    <a class="pill pill--frosted" href="#demo">Book a demo</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ==================================================== footer =========== -->
+<footer class="site-footer">
+  <span class="field" data-field aria-hidden="true"></span>
+  <div class="site-footer__sections">
+    <div class="site-footer__col" data-open="true">
+      <button class="site-footer__toggle" type="button" aria-expanded="true">
+        <span class="site-footer__head">Platform</span>
+        <svg class="site-footer__caret" viewBox="0 0 9 8" aria-hidden="true"><path d="M.8 1.6 4.5 6 8.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="site-footer__content">
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Loom Studio</a>
+        <a class="site-footer__leaf" href="#">Draft workspace</a>
+        <a class="site-footer__leaf" href="#">Branch and review</a>
+        <a class="site-footer__leaf" href="#">Preview with real data</a>
+        <a class="site-footer__leaf" href="#">Connector Shelf</a>
+        <a class="site-footer__leaf" href="#">Model Bench</a>
+        <a class="site-footer__leaf" href="#">Pattern library</a>
+        <a class="site-footer__leaf" href="#">Changelog</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Runways</a>
+        <a class="site-footer__leaf" href="#">Private connectivity</a>
+        <a class="site-footer__leaf" href="#">Long-running jobs</a>
+        <a class="site-footer__leaf" href="#">Approval steps</a>
+        <a class="site-footer__leaf" href="#">Secret vault</a>
+        <a class="site-footer__leaf" href="#">Region controls</a>
+        <a class="site-footer__leaf" href="#">Schedules</a>
+        <a class="site-footer__leaf" href="#">Retries and backoff</a>
+        <a class="site-footer__leaf" href="#">Rollback</a>
+        <a class="site-footer__leaf" href="#">Release notes</a>
+        <a class="site-footer__leaf" href="#">Status page<span class="site-footer__mark" aria-hidden="true">↗</span></a>
+        <a class="site-footer__leaf" href="#">Uptime history</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Pricing</a>
+      </div>
+      </div>
+    </div>
+    <div class="site-footer__col" data-open="true">
+      <button class="site-footer__toggle" type="button" aria-expanded="true">
+        <span class="site-footer__head">Teams</span>
+        <svg class="site-footer__caret" viewBox="0 0 9 8" aria-hidden="true"><path d="M.8 1.6 4.5 6 8.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="site-footer__content">
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Govern AI building</a>
+        <a class="site-footer__leaf" href="#">IT</a>
+        <a class="site-footer__leaf" href="#">Security</a>
+        <a class="site-footer__leaf" href="#">Finance</a>
+        <a class="site-footer__leaf" href="#">People</a>
+        <a class="site-footer__leaf" href="#">RevOps</a>
+        <a class="site-footer__leaf" href="#">Legal</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Public sector</a>
+        <a class="site-footer__leaf" href="#">Councils</a>
+        <a class="site-footer__leaf" href="#">Health</a>
+        <a class="site-footer__leaf" href="#">Education</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Regulated</a>
+        <a class="site-footer__leaf" href="#">Banking</a>
+        <a class="site-footer__leaf" href="#">Insurance</a>
+        <a class="site-footer__leaf" href="#">Utilities</a>
+      </div>
+      </div>
+    </div>
+    <div class="site-footer__col" data-open="true">
+      <button class="site-footer__toggle" type="button" aria-expanded="true">
+        <span class="site-footer__head">Learn</span>
+        <svg class="site-footer__caret" viewBox="0 0 9 8" aria-hidden="true"><path d="M.8 1.6 4.5 6 8.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="site-footer__content">
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Customers</a>
+        <a class="site-footer__leaf" href="#">Northvale</a>
+        <a class="site-footer__leaf" href="#">Kestrel &amp; Co.</a>
+        <a class="site-footer__leaf" href="#">Quanta Labs</a>
+        <a class="site-footer__leaf" href="#">Birchwood</a>
+        <a class="site-footer__leaf" href="#">Meridian</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Field notes</a>
+        <a class="site-footer__leaf" href="#">Blog</a>
+        <a class="site-footer__leaf" href="#">Guides</a>
+        <a class="site-footer__leaf" href="#">Teardowns</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Events</a>
+        <a class="site-footer__leaf" href="#">Webinars</a>
+        <a class="site-footer__leaf" href="#">Builder school</a>
+        <a class="site-footer__leaf" href="#">Office hours</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Community</a>
+      </div>
+      </div>
+    </div>
+    <div class="site-footer__col" data-open="true">
+      <button class="site-footer__toggle" type="button" aria-expanded="true">
+        <span class="site-footer__head">Company</span>
+        <svg class="site-footer__caret" viewBox="0 0 9 8" aria-hidden="true"><path d="M.8 1.6 4.5 6 8.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="site-footer__content">
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">About</a>
+        <a class="site-footer__leaf" href="#">Our story</a>
+        <a class="site-footer__leaf" href="#">Careers<span class="site-footer__mark" aria-hidden="true">↗</span></a>
+        <a class="site-footer__leaf" href="#">Press kit</a>
+        <a class="site-footer__leaf" href="#">Partners</a>
+        <a class="site-footer__leaf" href="#">Brand</a>
+        <a class="site-footer__leaf" href="#">Contact</a>
+        <a class="site-footer__leaf" href="#">Newsroom</a>
+        <a class="site-footer__leaf" href="#">Investors</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Follow</a>
+        <a class="site-footer__leaf" href="#">LinkedIn<span class="site-footer__mark" aria-hidden="true">↗</span></a>
+        <a class="site-footer__leaf" href="#">Mastodon<span class="site-footer__mark" aria-hidden="true">↗</span></a>
+        <a class="site-footer__leaf" href="#">YouTube<span class="site-footer__mark" aria-hidden="true">↗</span></a>
+      </div>
+      </div>
+    </div>
+    <div class="site-footer__col" data-open="true">
+      <button class="site-footer__toggle" type="button" aria-expanded="true">
+        <span class="site-footer__head">Trust and security</span>
+        <svg class="site-footer__caret" viewBox="0 0 9 8" aria-hidden="true"><path d="M.8 1.6 4.5 6 8.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="site-footer__content">
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Security</a>
+        <a class="site-footer__leaf" href="#">Practices</a>
+        <a class="site-footer__leaf" href="#">Report a problem</a>
+      </div>
+      <div class="site-footer__group">
+        <a class="site-footer__group-title" href="#">Legal</a>
+        <a class="site-footer__leaf" href="#">Privacy</a>
+        <a class="site-footer__leaf" href="#">Terms</a>
+        <a class="site-footer__leaf" href="#">Data processing</a>
+        <a class="site-footer__leaf" href="#">Cookies</a>
+        <a class="site-footer__leaf" href="#">Accessibility</a>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="site-footer__bar">
+    <span class="site-footer__copyright">© Loomwork — a fictional brand, used here as a local test fixture.</span>
+    <div class="site-footer__ask">
+      <p class="site-footer__ask-label">Ask Loomwork</p>
+      <ul class="site-footer__ask-list">
+        <li><a class="site-footer__ask-link" href="#" aria-label="Ask Loomwork, topic 1"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--purple500)" stroke-width="1.5"/><circle cx="9" cy="9" r="2" fill="none" stroke="var(--purple500)" stroke-width="1.5"/></svg></a></li>
+        <li><a class="site-footer__ask-link" href="#" aria-label="Ask Loomwork, topic 2"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--green500)" stroke-width="1.5"/><circle cx="9" cy="9" r="3" fill="none" stroke="var(--green500)" stroke-width="1.5"/></svg></a></li>
+        <li><a class="site-footer__ask-link" href="#" aria-label="Ask Loomwork, topic 3"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--orange500)" stroke-width="1.5"/><circle cx="9" cy="9" r="4" fill="none" stroke="var(--orange500)" stroke-width="1.5"/></svg></a></li>
+        <li><a class="site-footer__ask-link" href="#" aria-label="Ask Loomwork, topic 4"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--pink500)" stroke-width="1.5"/><circle cx="9" cy="9" r="2" fill="none" stroke="var(--pink500)" stroke-width="1.5"/></svg></a></li>
+        <li><a class="site-footer__ask-link" href="#" aria-label="Ask Loomwork, topic 5"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--blue500)" stroke-width="1.5"/><circle cx="9" cy="9" r="3" fill="none" stroke="var(--blue500)" stroke-width="1.5"/></svg></a></li>
+      </ul>
+    </div>
+    <button class="site-footer__prefs" type="button">Cookie settings</button>
+  </div>
+</footer>
+
+<script>
+  // Sticky-header shadow, and keyboard/touch parity for the hover dropdowns.
+  (function () {
+    var header = document.getElementById('site-header');
+    var onScroll = function () {
+      header.classList.toggle('site-header--stuck', window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    document.querySelectorAll('.nav-item > button.nav-item__link').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var item = btn.parentElement;
+        var open = item.classList.toggle('nav-item--open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+    document.querySelectorAll('.site-footer__toggle').forEach(function (t) {
+      t.addEventListener('click', function () {
+        if (!window.matchMedia('(max-width: 760px)').matches) return;
+        var col = t.parentElement;
+        var open = col.getAttribute('data-open') !== 'false';
+        col.setAttribute('data-open', open ? 'false' : 'true');
+        t.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      document.querySelectorAll('.nav-item--open').forEach(function (item) {
+        item.classList.remove('nav-item--open');
+        var b = item.querySelector('.nav-item__link');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+    });
+  })();
+</script>
+<script>
+  // Generated bloom-lattice field. Original motif, drawn procedurally: nodes on a jittered grid,
+  // joined by faint traces, each node a set of concentric rings with radial spokes that breathe.
+  // Reusable: mounts on any [data-field] host, so the same effect can back other sections later.
+  (function () {
+    'use strict';
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function hash(n) { var v = Math.sin(n) * 43758.5453; return v - Math.floor(v); }
+
+    function mountField(host, opts) {
+      opts = opts || {};
+      var cv = document.createElement('canvas');
+      cv.className = 'field__canvas';
+      cv.setAttribute('aria-hidden', 'true');
+      host.appendChild(cv);
+      var ctx = cv.getContext('2d');
+      if (!ctx) return;
+
+      var hues = opts.hues || ['141,117,230', '37,168,113', '244,126,63', '226,105,164', '228,147,7', '78,143,208'];
+      var cell = opts.cell || 104;
+      var trace = opts.trace || '109,86,168';
+      var target = opts.pointerTarget || host.parentElement || host;
+
+      var W = 0, H = 0, cols = 0, rows = 0, nodes = [];
+      var px = -9999, py = -9999, lean = 0, want = 0;
+      var raf = 0, last = 0, clock = 0, onScreen = false;
+
+      function build() {
+        var r = cv.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(1, Math.round(r.width));
+        H = Math.max(1, Math.round(r.height));
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cols = Math.ceil(W / cell) + 1;
+        rows = Math.ceil(H / cell) + 1;
+        nodes = [];
+        for (var y = 0; y < rows; y++) {
+          for (var x = 0; x < cols; x++) {
+            var k = x * 37.13 + y * 91.77;
+            nodes.push({
+              x: x * cell + (hash(k) - 0.5) * cell * 0.74,
+              y: y * cell + (hash(k + 5.1) - 0.5) * cell * 0.74,
+              r: cell * (0.16 + hash(k + 11.3) * 0.2),
+              spokes: 5 + Math.floor(hash(k + 17.7) * 5),
+              hue: hues[Math.floor(hash(k + 23.9) * hues.length) % hues.length],
+              phase: hash(k + 29.3) * 6.2832,
+              speed: 0.16 + hash(k + 31.1) * 0.26,
+              spin: (hash(k + 41.3) - 0.5) * 0.22
+            });
+          }
+        }
+      }
+
+      function bloom(n, t, energy) {
+        var breathe = 0.62 + 0.15 * Math.sin(t * n.speed + n.phase);
+        var open = Math.min(1.35, breathe + 0.5 * energy);
+        var alpha = 0.05 + 0.018 * Math.sin(t * n.speed * 1.7 + n.phase) + 0.085 * energy;
+        var r = n.r * open;
+        ctx.strokeStyle = 'rgba(' + n.hue + ',' + alpha.toFixed(3) + ')';
+        ctx.lineWidth = 1 + energy * 0.35;
+        for (var ring = 1; ring <= 3; ring++) {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r * (ring / 3), 0, 6.2832);
+          ctx.stroke();
+        }
+        var rot = t * n.spin + n.phase;
+        ctx.beginPath();
+        for (var i = 0; i < n.spokes; i++) {
+          var a = rot + (i / n.spokes) * 6.2832;
+          ctx.moveTo(n.x + Math.cos(a) * r * 0.22, n.y + Math.sin(a) * r * 0.22);
+          ctx.lineTo(n.x + Math.cos(a) * r, n.y + Math.sin(a) * r);
+        }
+        ctx.stroke();
+      }
+
+      function frame(t) {
+        ctx.clearRect(0, 0, W, H);
+
+        if (lean > 0.01) {
+          var g = ctx.createRadialGradient(px, py, 0, px, py, 260);
+          g.addColorStop(0, 'rgba(226,105,164,' + (0.045 * lean).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(226,105,164,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(px - 260, py - 260, 520, 520);
+        }
+
+        ctx.strokeStyle = 'rgba(' + trace + ',0.035)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var i = 0; i < nodes.length; i++) {
+          var n = nodes[i];
+          var right = (i % cols) < cols - 1 ? nodes[i + 1] : null;
+          var down = nodes[i + cols];
+          if (right) { ctx.moveTo(n.x, n.y); ctx.lineTo(right.x, right.y); }
+          if (down) { ctx.moveTo(n.x, n.y); ctx.lineTo(down.x, down.y); }
+        }
+        ctx.stroke();
+
+        for (var j = 0; j < nodes.length; j++) {
+          var m = nodes[j];
+          var dx = m.x - px, dy = m.y - py;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          bloom(m, t, lean * Math.max(0, 1 - d / 280));
+        }
+      }
+
+      function loop(now) {
+        raf = 0;
+        var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+        last = now;
+        clock += dt;
+        lean += (want - lean) * Math.min(1, dt * 5);
+        frame(clock);
+        schedule();
+      }
+
+      function schedule() {
+        if (raf || reduce) return;
+        if (!onScreen || document.hidden) { last = 0; return; }
+        raf = window.requestAnimationFrame(loop);
+      }
+
+      function move(ev) {
+        var r = cv.getBoundingClientRect();
+        px = ev.clientX - r.left;
+        py = ev.clientY - r.top;
+        want = 1;
+        schedule();
+      }
+      function leave() { want = 0; }
+
+      build();
+      if (reduce) { frame(2.1); return; }
+
+      target.addEventListener('pointermove', move, { passive: true });
+      target.addEventListener('pointerleave', leave, { passive: true });
+      target.addEventListener('pointercancel', leave, { passive: true });
+
+      if (window.IntersectionObserver) {
+        new window.IntersectionObserver(function (entries) {
+          onScreen = entries[0].isIntersecting;
+          schedule();
+        }, { rootMargin: '160px' }).observe(host);
+      } else { onScreen = true; }
+      document.addEventListener('visibilitychange', function () { last = 0; schedule(); });
+
+      var timer = 0;
+      window.addEventListener('resize', function () {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () { build(); schedule(); }, 150);
+      }, { passive: true });
+      schedule();
+    }
+
+    var hosts = document.querySelectorAll('[data-field]');
+    for (var i = 0; i < hosts.length; i++) mountField(hosts[i]);
+  })();
+</script>
+<script src="/element-picker.iife.js"></script>
+</body>
+</html>

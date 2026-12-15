@@ -65,8 +65,10 @@ Edit opens the panel at once (empty state: hint, Browse components, Libraries); 
 panel steps aside when it would cover the selection; drag its header to place it (remembered), double-click to reset.
 The widget is **Pick | Edit** (Alt+Shift+X / E), a light / dark theme toggle and a collapse button
 (**Alt+Shift+H**): widget, panel and toasts shrink to one icon (the mode stays on); both remembered. The look is
-Framer's properties panel: 12px / 500 text, borderless 30px wells with 8px radius, faint dividers, raised-pill segmented
-controls, #111 / #fff panel with 12px radius and one shadow, AA contrast (white text on #0b6fd6, not #09f). The
+Framer's properties panel: 12px / 500 body text (11px floor for labels and chips), borderless 30px wells with 8px radius, faint dividers, raised-pill segmented
+controls, #111 / #fff panel with 12px radius and one shadow, AA contrast (white text on #0b6fd6, not #09f). The widget's theme and collapse
+buttons are hidden for now (`ICONS_ENABLED = false`; `icons: true` or `window.__EP_ICONS__ = true`) — the theme follows
+the system and **Alt+Shift+H** still collapses. The
 Libraries section is hidden for now (`LIBRARIES_ENABLED = false`; `libraries: true` or `window.__EP_LIBRARIES__ = true`).
 A first-run card explains Pick and Edit once. The **?** button (card + every shortcut) is hidden for now:
 `HELP_ENABLED = false`; the `help: true` option or `window.__EP_HELP__ = true` turns it on.
@@ -155,6 +157,8 @@ same-origin `/__element-picker/apply`, then `http://127.0.0.1:47382/__element-pi
 ## Installing it in a project
 
 1. **Check first**: search for `installElementPicker` / `element-picker`. If present, only fix what step 4 or 5 finds.
+   Also run `node ~/.claude/skills/element-picker/scripts/update-check.mjs` and pass its line on to the user if it
+   reports an update (see [Updates](#updates)); install the copy you have either way.
 2. **Identify the stack** from `package.json` / framework files, and pick the row below. Copy the file named in
    the row into the project (e.g. `src/dev/`), and load it **in development only**, after the app has mounted:
 
@@ -206,6 +210,26 @@ same-origin `/__element-picker/apply`, then `http://127.0.0.1:47382/__element-pi
    server (e.g. an `"dev:apply"` script, or `concurrently`). A project with its own Node dev server can mount
    `createApplyHandler({ root })` from `bridge/apply.mjs` at `/__element-picker/apply` instead (same origin, no extra
    port). With Tailwind, CSS-in-JS or CSS modules most changes stay "Preview only" — say so.
+
+## Updates
+
+The skill's version is in `VERSION`. `scripts/update-check.mjs` answers "is a newer one available?" by asking this
+clone's own git remote — no GitHub API, nothing about the user or their project leaves the machine — and caches the
+answer so nothing ever waits on the network:
+
+- `node ~/.claude/skills/element-picker/scripts/update-check.mjs` prints one line (`--now` to skip the cache,
+  `--json` for the raw answer). Silent-ish when current: "up to date".
+- The `UserPromptSubmit` hook adds that line to the user's session **once per new version**, if they installed the
+  hook.
+- `ELEMENT_PICKER_NO_UPDATE_CHECK=1` turns it off; `ELEMENT_PICKER_UPDATE_INTERVAL` sets the check interval in
+  hours (default 24).
+
+When the user says an update is available, the update is `git -C ~/.claude/skills/element-picker pull`. A project
+already carrying an older copy of the picker gets the new one by copying `templates/` in again (step 2 of
+[Installing it in a project](#installing-it-in-a-project)) — the pull only updates the skill.
+
+When *releasing* a change (you are in the skill repo, pushing to its remote): bump `VERSION` in the same commit,
+so the people who already installed it see a version number rather than only a commit count.
 
 ## Changing the picker itself
 

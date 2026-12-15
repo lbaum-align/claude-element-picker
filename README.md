@@ -78,6 +78,22 @@ them receives the pick.
 git -C ~/.claude/skills/element-picker pull
 ```
 
+Then copy the picker into your project again (say "update the element picker") so the project's copy matches the
+skill — the pull only updates `~/.claude/skills/element-picker`.
+
+**You get told when there is one.** The skill knows its own version (`VERSION`), and asks *its own git remote*
+whether that clone is behind — no GitHub API, no account, and nothing about you or your project leaves your
+machine. The answer is cached and refreshed in the background, so nothing waits on the network.
+
+- With the hook installed (step 4 above), a new version shows up as one line in your Claude Code session, **once
+  per version**: `Element picker: update available (v0.3.0 → v0.4.0) — 6 new commits. Run: git -C … pull`
+- Any time, in a terminal: `node ~/.claude/skills/element-picker/scripts/update-check.mjs` (`--now` checks the
+  remote right away instead of reading the cache, `--json` prints the raw answer).
+- Claude also runs it when you ask it to add or update the picker in a project, and passes the line on.
+- Off: `ELEMENT_PICKER_NO_UPDATE_CHECK=1`. Check at most every N hours: `ELEMENT_PICKER_UPDATE_INTERVAL=24`.
+
+If you installed the picker before this existed, this one pull is the last one you have to think of yourself.
+
 ### Uninstall
 
 ```bash
@@ -92,8 +108,8 @@ rm -rf ~/.claude/skills/element-picker
 |---|---|
 | **[⌖ Pick \| ✎ Edit \| ◇ Components]** switch (bottom-left) | click a segment to turn that mode on (again to turn it off). The first time, a small card explains them. (The **?** button that shows it again with every shortcut is hidden for now: `HELP_ENABLED` in `templates/element-picker.ts`, or the `help: true` option.) |
 | **Alt+Shift+X** / **Alt+Shift+E** / **Alt+Shift+C** | toggle Pick / Edit / Components (Components is hidden for now, see below) |
-| **Alt+Shift+H** (or the collapse button on the widget) | collapse the widget, the panel and the toasts into one round icon in the bottom-left corner; click it (or Alt+Shift+H) to bring them back. The mode stays on: outlines, Delete, Shift+A, moves and ⌘Z keep working. Remembered across reloads. |
-| **☀ / ☾** on the widget | light / dark theme for the widget, panel and toasts (default: the system setting). Both look like Framer's properties panel: 12px medium-weight text, borderless 30px fields with 8px corners on filled wells (#2b2b2b / #f3f3f3), faint dividers, segmented controls with a raised pill, a #111 / #fff panel with 12px corners and one soft shadow. Every text color has WCAG AA contrast (4.5:1); white text sits on a darker tint (#0b6fd6) because Framer's #09f is too light for it. |
+| **Alt+Shift+H** | collapse the widget, the panel and the toasts into one round icon in the bottom-left corner; click it (or Alt+Shift+H) to bring them back. The mode stays on: outlines, Delete, Shift+A, moves and ⌘Z keep working. Remembered across reloads. |
+| light / dark theme | follows the system setting, or a theme you picked earlier. (The widget's **☀ / ☾** and collapse buttons are hidden for now: `ICONS_ENABLED` in `templates/element-picker.ts`, the `icons: true` option or `window.__EP_ICONS__ = true` brings them back.) Both look like Framer's properties panel: 12px medium-weight text (nothing in the picker is smaller than 11px), borderless 30px fields with 8px corners on filled wells (#2b2b2b / #f3f3f3), faint dividers, segmented controls with a raised pill, a #111 / #fff panel with 12px corners and one soft shadow. Every text color has WCAG AA contrast (4.5:1); white text sits on a darker tint (#0b6fd6) because Framer's #09f is too light for it. |
 | Hover | outlines the element and names it |
 | **↑ / ↓** | the parent / back to the child |
 | **Click** (Pick) | send the reference to Claude (or copy it) |
@@ -287,6 +303,8 @@ non-DOM UIs. The picker is only loaded in development builds.
 
 ```
 SKILL.md                         instructions Claude follows (install per stack, how to read a reference)
+VERSION                          this skill's version, compared against the remote by the update check
+scripts/update-check.mjs         "is a newer element-picker available?", cached, git-only, no telemetry
 templates/element-picker.ts      the picker (TypeScript source)
 templates/element-picker.js      same, plain ES module
 templates/element-picker.iife.js drop-in <script> for server-rendered pages and plain HTML
@@ -295,6 +313,9 @@ bridge/server.mjs                optional MCP server: receives picks from the br
 bridge/hook.mjs                  optional prompt hook: adds waiting picks to your next message
 bridge/apply.mjs                 optional apply server: writes Edit-mode changes into .css / .html source
 scripts/build.mjs, test/         `npm run build` rebuilds the JS from the .ts; `npm test` runs the browser test
+demo/                            `npm run demo` (http://localhost:5180): a small store page at `/`, and a full
+                                 marketing page for the fictional "Loomwork" at `/loomwork.html` — menus, cards,
+                                 a dark band and a deep footer to pick and edit. Both link to each other.
 ```
 
 To share it with a teammate, send them this page — the install is the one `git clone` line above.

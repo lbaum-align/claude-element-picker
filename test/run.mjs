@@ -26,11 +26,24 @@ const siteFile = path.join(siteDir, 'index.html');
 fs.copyFileSync(path.join(root, 'test/fixture.html'), siteFile);
 const original = fs.readFileSync(siteFile, 'utf8');
 const fileText = () => fs.readFileSync(siteFile, 'utf8');
+const loomFile = path.join(siteDir, 'loomwork.html');
+fs.copyFileSync(path.join(root, 'demo/loomwork.html'), loomFile);
+const loomText = () => fs.readFileSync(loomFile, 'utf8');
+const loomOriginal = loomText();
 const apply = createApplyHandler({ root: siteDir });
 const site = http.createServer((req, res) => {
   if (apply(req, res)) return;
   const p = req.url.split('?')[0];
   if (p === '/') return void res.writeHead(200, { 'content-type': 'text/html' }).end(fileText());
+  // A copy of the Loomwork demo page (section 32). Edit mode writes to this copy, never to demo/loomwork.html.
+  if (p === '/loomwork.html') return void res.writeHead(200, { 'content-type': 'text/html' }).end(fs.readFileSync(loomFile));
+  // The Loomwork page's self-hosted OFL fonts, served from the repo so the fixture copy renders in its real faces.
+  if (p.startsWith('/fonts/')) {
+    const name = path.basename(p);
+    const f = path.join(root, 'demo/fonts', name);
+    if (!/^[\w.-]+\.woff2$/.test(name) || !fs.existsSync(f)) return void res.writeHead(404).end();
+    return void res.writeHead(200, { 'content-type': 'font/woff2' }).end(fs.readFileSync(f));
+  }
   if (p.startsWith('/lib/')) {
     const f = path.join(root, 'test/libraries', path.basename(p));
     if (!fs.existsSync(f)) return void res.writeHead(404).end();
@@ -71,6 +84,7 @@ const until = async (fn, ms = 4000) => {
   return false;
 };
 const P = '[data-element-picker="panel"]';
+const TG = '[data-element-picker="toggle"]';
 await new Promise((r) => site.listen(0, '127.0.0.1', r));
 const url = `http://localhost:${site.address().port}/`;
 // Libraries: Figma goes to the mock above; the token file lives in the temp dir, never in ~/.claude.
@@ -104,8 +118,8 @@ const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } })
 await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log(`PAGEERROR ${e.message}`));
-// Components features, Libraries and the "?" button are hidden by default for now; these tests turn them on (section 30 checks the default).
-await page.addInitScript((port) => (window.ElementPickerOptions = { bridge: `http://127.0.0.1:${port}`, components: true, help: true, libraries: true }), env.ELEMENT_PICKER_PORT);
+// Components, Libraries, the widget's icon buttons and the first-run card are hidden by default for now; these tests turn them on (section 30 checks the default).
+await page.addInitScript((port) => (window.ElementPickerOptions = { bridge: `http://127.0.0.1:${port}`, components: true, help: true, libraries: true, icons: true, intro: true }), env.ELEMENT_PICKER_PORT);
 await page.goto(url);
 
 try {
@@ -466,7 +480,6 @@ try {
   await page.click('[data-element-picker="toggle"] [data-ui="theme"]');
 
   const FAB = '[data-element-picker="fab"]';
-  const TG = '[data-element-picker="toggle"]';
   check(!(await page.isVisible(FAB)), 'the collapsed icon is hidden while the picker is expanded');
   await page.click(`${TG} [data-ui="collapse"]`);
   check(
@@ -888,6 +901,30 @@ try {
   check(surf === 'none rgb(17, 17, 17) none 12px | none rgb(17, 17, 17) none 12px', 'Framer panels: solid #111, no border, 12px radius, no blur', surf);
   const body = await page.$eval(P, (p) => [getComputedStyle(p).fontSize, getComputedStyle(p).fontWeight].join(' '));
   check(body === '12px 500', 'body text is 12px at weight 500', body);
+  // Legibility: no rule anywhere in the picker's stylesheet goes below 11px.
+  const small = await page.evaluate(() => {
+    const out = [];
+    const walk = (rules) => {
+      for (const r of rules) {
+        if (r.cssRules) walk(r.cssRules);
+        const fs = r.style?.fontSize || (r.style?.font || '').match(/(\d+(?:\.\d+)?)px/)?.[0] || '';
+        const n = parseFloat(fs);
+        if (fs.endsWith('px') && n < 11) out.push(`${r.selectorText}: ${fs}`);
+      }
+    };
+    walk(document.querySelector('style[data-element-picker="style"]').sheet.cssRules);
+    return out;
+  });
+  check(small.length === 0, 'nothing in the picker is smaller than 11px', small.join(' | '));
+  await page.click('.feature >> nth=0');
+  await page.waitForSelector(`${P} .ep-sub`);
+  const sizes = await page.evaluate(() => {
+    const px = (sel) => { const e = document.querySelector(sel); return e ? Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10 : 0; };
+    return [px('[data-element-picker="panel"] .ep-sub'), px('[data-element-picker="panel"] .ep-chip'), px('[data-element-picker="panel"] .ep-sh'), px('[data-element-picker="tag"]')].join();
+  });
+  check(sizes === '11,11,12,11', 'the scale: 11px meta and chips, 12px section headers, 11px page tag', sizes);
+  const clipped = await page.$$eval(`${P} :is(.ep-sh, .ep-btn, .ep-seg button, .ep-f em, .ep-status)`, (els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis').map((e) => e.className).slice(0, 5));
+  check(clipped.length === 0, 'nothing overflows its box at the new sizes', clipped.join());
   const well = await page.$eval(`${P} .ep-f`, (f) => { const cs = getComputedStyle(f); return [cs.height, cs.borderTopLeftRadius, cs.borderTopStyle, cs.backgroundColor, cs.boxShadow].join(' | '); });
   check(well === '30px | 8px | none | rgb(43, 43, 43) | none', 'inputs are borderless 30px wells (#2b2b2b, 8px radius)', well);
   await page.focus(`${P} .ep-f input`);
@@ -978,6 +1015,37 @@ try {
   }
   await page.keyboard.press('Escape');
 
+  // 31. Default build: the widget has no icon buttons; the theme follows the system and Alt+Shift+H still collapses.
+  const noicons = await ctx.newPage();
+  noicons.on('pageerror', (e) => console.log(`PAGEERROR ${e.message}`));
+  await noicons.emulateMedia({ colorScheme: 'dark' });
+  await noicons.goto(url);
+  await noicons.evaluate(() => localStorage.removeItem('element-picker:theme'));
+  await noicons.reload();
+  await noicons.keyboard.press('Alt+Shift+E');
+  await noicons.waitForSelector(TG);
+  const pill = await noicons.$$eval(`${TG} button`, (bs) => bs.map((b) => b.dataset.mode ?? b.className).join());
+  check(pill === 'pick,edit' && !(await noicons.$(`${TG} button.ep-ico`)) && !(await noicons.$(`${TG} .ep-sep`)), 'by default the widget is just the Pick | Edit pill: no icon buttons, no leftover separator', pill);
+  check((await noicons.$eval(TG, (t) => t.getAttribute('data-ep-theme'))) === 'dark', 'without the theme button the theme follows the system (dark here)');
+  await noicons.emulateMedia({ colorScheme: 'light' });
+  await noicons.reload();
+  await noicons.evaluate(() => localStorage.removeItem('element-picker:theme'));
+  await noicons.reload();
+  await noicons.keyboard.press('Alt+Shift+E');
+  await noicons.waitForSelector(TG);
+  check((await noicons.$eval(TG, (t) => t.getAttribute('data-ep-theme'))) === 'light', '…and light when the system is light');
+  await noicons.evaluate(() => localStorage.setItem('element-picker:theme', 'dark'));
+  await noicons.reload();
+  await noicons.keyboard.press('Alt+Shift+E');
+  await noicons.waitForSelector(TG);
+  check((await noicons.$eval(TG, (t) => t.getAttribute('data-ep-theme'))) === 'dark', '…a theme saved earlier still wins');
+  await noicons.keyboard.press('Alt+Shift+H');
+  await noicons.waitForSelector('[data-element-picker="fab"]', { state: 'visible' });
+  check(!(await noicons.isVisible(TG)), 'Alt+Shift+H still collapses to the one icon');
+  await noicons.click('[data-element-picker="fab"]');
+  check(await until(async () => await noicons.isVisible(TG)), '…and clicking the icon expands it again');
+  await noicons.close();
+
   // 30. Default build: the components features are hidden (Pick | Edit only); the libraries stay.
   const plain = await ctx.newPage();
   plain.on('pageerror', (e) => console.log(`PAGEERROR ${e.message}`));
@@ -999,10 +1067,96 @@ try {
   await plain.evaluate(() => localStorage.removeItem('element-picker:intro'));
   await plain.reload();
   await plain.keyboard.press('Alt+Shift+E');
-  await plain.waitForSelector('[data-element-picker="intro"].on');
-  const plainHelp = (await plain.textContent('[data-element-picker="intro"]')) ?? '';
-  check(!plainHelp.includes('Components') && !plainHelp.includes('? button') && plainHelp.includes('Edit'), 'the first-run card still shows, without the components line or a pointer to ?', plainHelp);
+  await plain.waitForTimeout(250);
+  check(!(await plain.isVisible('[data-element-picker="intro"]')), 'by default the first-run card never shows, even with no saved "done" flag');
+  await plain.keyboard.press('Alt+Shift+X');
+  await plain.waitForTimeout(250);
+  check(!(await plain.isVisible('[data-element-picker="intro"]')), '…in Pick mode either');
   await plain.close();
+
+  // 31b. intro: true brings the first-run card back, without the components line or a pointer to ?.
+  const withIntro = await ctx.newPage();
+  withIntro.on('pageerror', (e) => console.log(`PAGEERROR ${e.message}`));
+  await withIntro.addInitScript(() => (window.ElementPickerOptions = { intro: true }));
+  await withIntro.goto(url);
+  await withIntro.evaluate(() => localStorage.removeItem('element-picker:intro'));
+  await withIntro.reload();
+  await withIntro.keyboard.press('Alt+Shift+E');
+  await withIntro.waitForSelector('[data-element-picker="intro"].on');
+  const introHelp = (await withIntro.textContent('[data-element-picker="intro"]')) ?? '';
+  check(!introHelp.includes('Components') && !introHelp.includes('? button') && introHelp.includes('Edit'), 'intro: true shows the card, without the components line or a pointer to ?', introHelp);
+  await withIntro.close();
+
+  // 32. The Loomwork demo page: it serves, the picker boots on it, and an Edit-mode change round-trips to that file.
+  const loom = await ctx.newPage();
+  const loomErrors = [];
+  loom.on('pageerror', (e) => loomErrors.push(e.message));
+  loom.on('console', (m) => { if (m.type() === 'error') loomErrors.push(`console: ${m.text()}`); });
+  await loom.goto(`${url}loomwork.html`);
+  await loom.waitForSelector('[data-element-picker="toggle"]', { state: 'attached' });
+  check(loomErrors.length === 0 && (await loom.isVisible('.hero__title')) && (await loom.$$eval('.solution-card', (c) => c.length)) === 6, 'the Loomwork demo page serves and the picker boots on it', loomErrors.join());
+  await loom.keyboard.press('Alt+Shift+E');
+  await loom.hover('.nav-item:has(.dropdown--product) > .nav-item__link');
+  await loom.waitForSelector('.dropdown--product .dropdown__link-title', { state: 'visible' });
+  await loom.click('.dropdown--product .dropdown__link:nth-child(1) .dropdown__link-title', { force: true });
+  check(await until(async () => /dropdown__link-title/.test((await loom.textContent(`${P} .ep-sub`)) ?? '')), 'a link inside the open dropdown can be picked', await loom.textContent(`${P} .ep-sub`));
+  await loom.keyboard.press('Escape');
+  await loom.evaluate(() => window.scrollTo(0, 0));
+  await loom.mouse.move(600, 600);
+  await wait(300);
+  await loom.click('.hero__title', { position: { x: 30, y: 20 } });
+  await loom.waitForSelector(`${P} input[data-f="fs"]`);
+  await loom.fill(`${P} input[data-f="fs"]`, '60');
+  await loom.keyboard.press('Enter');
+  check(await until(() => /\.hero__title \{[^}]*font-size: 60px/.test(loomText())), 'a font size written in Edit mode lands in the page\u2019s own .hero__title rule', (loomText().match(/\.hero__title \{[^}]*\}/) ?? [''])[0].slice(0, 120));
+  await loom.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  await loom.keyboard.press('ControlOrMeta+z');
+  check(await until(() => loomText() === loomOriginal), 'undo restores the Loomwork file byte for byte');
+  check(fs.readFileSync(path.join(root, 'demo/loomwork.html'), 'utf8') === loomOriginal, 'the real demo/loomwork.html was never written to');
+
+  // The footer's generated-texture canvas: present, hidden from assistive tech, and never in the way of a pick.
+  const field = await loom.evaluate(() => {
+    const c = document.querySelector('.field__canvas');
+    const host = document.querySelector('[data-field]');
+    if (!c || !host) return null;
+    const cs = getComputedStyle(c), hs = getComputedStyle(host);
+    const cr = c.getBoundingClientRect(), hr = host.getBoundingClientRect();
+    return {
+      aria: c.getAttribute('aria-hidden'), pe: cs.pointerEvents, hostPe: hs.pointerEvents,
+      hostOverflow: hs.overflow, backed: c.width > 0 && c.height > 0,
+      wide: cr.width > hr.width, tall: cr.height > hr.height, above: cr.top < hr.top, left: cr.left < hr.left,
+    };
+  });
+  check(!!field && field.aria === 'true', 'the footer field canvas exists and is aria-hidden', JSON.stringify(field));
+  check(!!field && field.pe === 'none' && field.hostPe === 'none', 'the field canvas and its host are pointer-events:none, so picks fall through', JSON.stringify(field));
+  check(!!field && field.backed && field.wide && field.tall && field.above && field.left && field.hostOverflow === 'hidden',
+    'the canvas is backed, oversized on every side, and clipped by its host', JSON.stringify(field));
+
+  // Edit mode still writes back for elements inside the footer, above the canvas.
+  for (const [sel, prop, value, rule] of [['.site-footer__head', 'fs', '13', 'font-size: 13px'], ['.site-footer__leaf', 'fs', '15', 'font-size: 15px']]) {
+    await loom.keyboard.press('Escape');
+    await loom.evaluate((s2) => document.querySelector(s2).scrollIntoView({ block: 'center' }), sel);
+    await loom.mouse.move(700, 300);
+    await wait(250);
+    await loom.click(sel, { position: { x: 4, y: 4 } });
+    await loom.waitForSelector(`${P} input[data-f="${prop}"]`);
+    await loom.fill(`${P} input[data-f="${prop}"]`, value);
+    await loom.keyboard.press('Enter');
+    // Repeated elements get a generated modifier class, so the written selector may carry extra classes.
+    const re = new RegExp(`\\${sel}[\\w.-]* \\{[^}]*${rule}`);
+    const landed = await until(() => re.test(loomText()));
+    if (!landed) {
+      const base = loomOriginal.split('\n');
+      const now2 = loomText().split('\n');
+      const added = now2.filter((l) => !base.includes(l)).join(' / ').slice(0, 300);
+      check(false, `an Edit-mode write lands in the page's own ${sel} rule`, `added: ${added}`);
+    } else check(true, `an Edit-mode write lands in the page's own ${sel} rule`);
+    await loom.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+    await loom.keyboard.press('ControlOrMeta+z');
+    check(await until(() => loomText() === loomOriginal), `undo restores the file after the ${sel} edit`);
+  }
+  check(loomErrors.length === 0, 'the Loomwork page logged no console or page errors throughout', loomErrors.join(' | '));
+  await loom.close();
 } finally {
   await browser.close();
   bridge.kill();
